@@ -48,6 +48,13 @@
     .animate-pop {
       animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @keyframes podiumBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.03); }
+    }
+    .animate-podium {
+      animation: podiumBounce 0.9s ease-in-out 2;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-yellow-400 selection:text-emerald-950">
@@ -666,12 +673,55 @@
       }
     }
 
+    function getAnimalAvatar(seedStr = "") {
+      const avatars = ["🦊", "🐼", "🐨", "🐸", "🐯", "🐰", "🦉", "🐧", "🐶", "🐱", "🦁", "🐹"];
+      let hash = 0;
+      const s = String(seedStr || "default");
+      for (let i = 0; i < s.length; i++) {
+        hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+      }
+      return avatars[hash % avatars.length];
+    }
+
+    function loadSavedStudentProfile(fallbackShortCode) {
+      try {
+        const savedSeat = localStorage.getItem("quiz_student_seat") || "";
+        const savedName = localStorage.getItem("quiz_student_name") || "";
+        return {
+          seat: savedSeat.trim(),
+          name: savedName.trim() || `平板#${fallbackShortCode}`
+        };
+      } catch (e) {
+        return {
+          seat: "",
+          name: `平板#${fallbackShortCode}`
+        };
+      }
+    }
+
+    function saveStudentProfileToStorage(seat, name) {
+      try {
+        localStorage.setItem("quiz_student_seat", seat);
+        localStorage.setItem("quiz_student_name", name);
+      } catch (e) {}
+    }
+
+    function formatStudentLabel(seat, name, fallbackShortCode) {
+      const cleanSeat = String(seat || "").trim();
+      const cleanName = String(name || "").trim() || `平板#${fallbackShortCode}`;
+      if (cleanSeat) {
+        return `${cleanSeat}號 ${cleanName}`;
+      }
+      return cleanName;
+    }
+
     const state = {
       role: "landing",
       roomPin: "",
       studentId: "",
       studentSeat: "",
       studentName: "",
+      profileConfirmed: false,
       currentIndex: 0,
       revealed: false,
       finished: false,
@@ -683,13 +733,92 @@
       showQrModal: false,
       customBaseUrl: "",
       sectionFilter: "ALL",
-      syncStatus: "就緒"
+      syncStatus: "就緒",
+      soundEnabled: true
     };
 
     let syncChannel = null;
     let ntfyEventSource = null;
     let heartbeatTimer = null;
+    let audioCtx = null;
     const processedEventIds = new Set();
+
+    // 使用 Web Audio API 即時合成音效，無須外部音檔，避免教室網路或瀏覽器擋音檔
+    function getAudioContext() {
+      if (!state.soundEnabled) return null;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playToneNote(ctx, freq, startOffset, duration, type = "sine", peakGain = 0.16) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(peakGain, ctx.currentTime + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    }
+
+    // 小朋友送出作答時的輕快提示音
+    function playSubmitSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      playToneNote(ctx, 523.25, 0, 0.09, "triangle", 0.14);
+      playToneNote(ctx, 659.25, 0.08, 0.12, "triangle", 0.14);
+    }
+
+    // 揭曉正確答案或答對時的歡呼音
+    function playCorrectSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      playToneNote(ctx, 523.25, 0, 0.12, "triangle", 0.18);
+      playToneNote(ctx, 659.25, 0.1, 0.12, "triangle", 0.18);
+      playToneNote(ctx, 783.99, 0.2, 0.14, "triangle", 0.18);
+      playToneNote(ctx, 1046.5, 0.32, 0.28, "sine", 0.2);
+    }
+
+    // 最後全班總結揭曉第一、二、三名時的頒獎慶祝號角音效
+    function playPodiumFanfareSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      // 莊嚴輕快的頒獎進行曲旋律（C5 - E5 - G5 - C6 - G5 - C6）
+      playToneNote(ctx, 523.25, 0.0, 0.14, "triangle", 0.2);
+      playToneNote(ctx, 659.25, 0.14, 0.14, "triangle", 0.2);
+      playToneNote(ctx, 783.99, 0.28, 0.14, "triangle", 0.2);
+      playToneNote(ctx, 1046.5, 0.42, 0.24, "sine", 0.24);
+      playToneNote(ctx, 783.99, 0.68, 0.13, "triangle", 0.18);
+      playToneNote(ctx, 1046.5, 0.82, 0.42, "sine", 0.25);
+    }
+
+    function toggleSoundSetting() {
+      state.soundEnabled = !state.soundEnabled;
+      render();
+      if (state.soundEnabled) {
+        playSubmitSound();
+        showToast("🔊 音效已開啟", "success");
+      } else {
+        showToast("🔇 音效已靜音", "info");
+      }
+    }
 
     function getRoomTopic(pin) {
       const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "5824";
@@ -741,8 +870,8 @@
         if (!msg.studentId) return;
         const prev = state.students[msg.studentId] || { answers: {} };
         state.students[msg.studentId] = {
-          seat: msg.seat || prev.seat || msg.studentId.slice(-4),
-          name: msg.name || prev.name || "平板作答",
+          seat: msg.seat !== undefined ? msg.seat : (prev.seat ?? ""),
+          name: msg.name || prev.name || `平板#${msg.studentId.slice(-4)}`,
           online: true,
           lastSeen: Date.now(),
           answers: prev.answers || {}
@@ -753,8 +882,8 @@
       } else if (msg.type === "student_answer") {
         if (!msg.studentId || !msg.questionId) return;
         const prev = state.students[msg.studentId] || {
-          seat: msg.seat || msg.studentId.slice(-4),
-          name: msg.name || "平板作答",
+          seat: msg.seat !== undefined ? msg.seat : "",
+          name: msg.name || `平板#${msg.studentId.slice(-4)}`,
           online: true,
           answers: {}
         };
@@ -764,7 +893,7 @@
         };
         state.students[msg.studentId] = {
           ...prev,
-          seat: msg.seat || prev.seat,
+          seat: msg.seat !== undefined ? msg.seat : prev.seat,
           name: msg.name || prev.name,
           online: true,
           lastSeen: Date.now(),
@@ -958,34 +1087,39 @@
       state.showQrModal = showQr;
       connectRoomChannel(pin);
       render();
-      showToast(`已建立教室（代碼 ${pin}），掃碼免登入即可顯示連線！`, "success");
+      showToast(`已建立教室（代碼 ${pin}），掃碼即可加入作答！`, "success");
     }
 
-    function enterStudentDirectNow(rawPin) {
+    function enterStudentDirectNow(rawPin, options = {}) {
       const pin = /^\d{4}$/.test(String(rawPin || "").trim())
         ? String(rawPin).trim()
         : (state.roomPin || "5824");
 
       const gid = getOrCreateGuestId();
       const shortCode = gid.slice(-4);
+      const saved = loadSavedStudentProfile(shortCode);
+      const seatVal = options.seat !== undefined ? String(options.seat).trim() : saved.seat;
+      const nameVal = options.name !== undefined ? String(options.name).trim() : saved.name;
+      const finalName = nameVal || `平板#${shortCode}`;
+
       state.roomPin = pin;
       state.studentId = gid;
-      state.studentSeat = shortCode;
-      state.studentName = `平板#${shortCode}`;
+      state.studentSeat = seatVal;
+      state.studentName = finalName;
+      state.profileConfirmed = Boolean(options.confirmed);
       state.role = "student";
       state.draftMulti = [];
       state.draftOrder = [];
       state.draftText = "";
 
-      if (!state.students[gid]) {
-        state.students[gid] = {
-          seat: shortCode,
-          name: `平板#${shortCode}`,
-          online: true,
-          lastSeen: Date.now(),
-          answers: {}
-        };
-      }
+      const prevAnswers = state.students[gid]?.answers || {};
+      state.students[gid] = {
+        seat: seatVal,
+        name: finalName,
+        online: true,
+        lastSeen: Date.now(),
+        answers: prevAnswers
+      };
 
       connectRoomChannel(pin);
       render();
@@ -993,113 +1127,117 @@
       sendRoomMessage(pin, {
         type: "student_join",
         studentId: gid,
-        seat: shortCode,
-        name: `平板#${shortCode}`
+        seat: seatVal,
+        name: finalName
       });
       sendRoomMessage(pin, {
-        type: "teacher_sync_request"
+        type: "teacher_sync_request",
+        studentId: gid
+      });
+    }
+
+    function updateStudentProfile(rawSeat, rawName) {
+      const gid = state.studentId || getOrCreateGuestId();
+      const shortCode = gid.slice(-4);
+      const seatVal = String(rawSeat || "").trim();
+      const cleanName = String(rawName || "").trim();
+      const finalName = cleanName || `平板#${shortCode}`;
+
+      state.studentId = gid;
+      state.studentSeat = seatVal;
+      state.studentName = finalName;
+      state.profileConfirmed = true;
+      saveStudentProfileToStorage(seatVal, cleanName);
+
+      const prev = state.students[gid] || { answers: {} };
+      state.students[gid] = {
+        ...prev,
+        seat: seatVal,
+        name: finalName,
+        online: true,
+        lastSeen: Date.now()
+      };
+
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "5824";
+      sendRoomMessage(activePin, {
+        type: "student_join",
+        studentId: gid,
+        seat: seatVal,
+        name: finalName
       });
 
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(() => {
-        if (state.role === "student" && state.studentId) {
-          sendRoomMessage(state.roomPin, {
-            type: "student_heartbeat",
-            studentId: state.studentId,
-            seat: state.studentSeat,
-            name: state.studentName
-          });
-        }
-      }, 6000);
-    }
-
-    function checkAutoStudentEntryImmediate() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const roleParam = params.get("role");
-        const roomParam = params.get("room");
-        if (roleParam === "student" || (roomParam && /^\d{4}$/.test(roomParam))) {
-          enterStudentDirectNow(roomParam || "5824");
-          return true;
-        }
-      } catch (e) {}
-      return false;
-    }
-
-    function teacherUpdateRoom(patch) {
-      if (typeof patch.currentIndex === "number" && patch.currentIndex !== state.currentIndex) {
-        state.draftMulti = [];
-        state.draftOrder = [];
-        state.draftText = "";
-      }
-      Object.assign(state, patch);
       render();
-      sendRoomMessage(state.roomPin, {
-        type: "teacher_state",
-        currentIndex: state.currentIndex,
-        revealed: state.revealed,
-        finished: state.finished
-      });
+      showToast(`已儲存：${formatStudentLabel(seatVal, finalName, shortCode)}`, "success");
     }
 
     function evaluateAnswer(question, submittedValue) {
+      if (!question || submittedValue === undefined || submittedValue === null) return false;
+
       if (question.type === "tf" || question.type === "single") {
-        return submittedValue === question.answer;
+        return String(submittedValue).trim() === String(question.answer).trim();
       }
+
       if (question.type === "multi") {
         if (!Array.isArray(submittedValue) || !Array.isArray(question.answer)) return false;
-        if (submittedValue.length !== question.answer.length) return false;
         const a = [...submittedValue].sort();
         const b = [...question.answer].sort();
-        return a.every((val, idx) => val === b[idx]);
+        return a.length === b.length && a.every((val, idx) => val === b[idx]);
       }
+
       if (question.type === "order") {
         if (!Array.isArray(submittedValue) || !Array.isArray(question.answer)) return false;
-        if (submittedValue.length !== question.answer.length) return false;
-        return submittedValue.every((val, idx) => val === question.answer[idx]);
+        return (
+          submittedValue.length === question.answer.length &&
+          submittedValue.every((val, idx) => val === question.answer[idx])
+        );
       }
+
       if (question.type === "text") {
-        const cleanInput = String(submittedValue || "").trim().toLowerCase();
-        if (!cleanInput) return false;
+        const raw = String(submittedValue).trim().toLowerCase();
+        if (!raw) return false;
         if (Array.isArray(question.acceptKeywords) && question.acceptKeywords.length > 0) {
-          return question.acceptKeywords.some((kw) => cleanInput.includes(String(kw).toLowerCase()));
+          return question.acceptKeywords.some((kw) => raw.includes(String(kw).trim().toLowerCase()));
         }
-        return cleanInput === String(question.answer || "").trim().toLowerCase();
+        const ansStr = String(question.answer || "").trim().toLowerCase();
+        return ansStr ? raw.includes(ansStr) || ansStr.includes(raw) : false;
       }
+
       return false;
     }
 
     function submitStudentAnswer(value) {
       const q = QUESTIONS[state.currentIndex];
       if (!q || state.revealed) return;
+
+      const gid = state.studentId || getOrCreateGuestId();
+      state.studentId = gid;
       const isCorrect = evaluateAnswer(q, value);
-
-      if (!state.studentId) {
-        state.studentId = getOrCreateGuestId();
-        state.studentSeat = state.studentId.slice(-4);
-        state.studentName = `平板#${state.studentSeat}`;
-      }
-
       const answerEntry = {
         value,
         correct: isCorrect,
-        time: Date.now()
+        submittedAt: Date.now()
       };
 
-      if (!state.students[state.studentId]) {
-        state.students[state.studentId] = {
-          seat: state.studentSeat,
-          name: state.studentName,
-          online: true,
-          lastSeen: Date.now(),
-          answers: {}
-        };
-      }
-      state.students[state.studentId].answers[q.id] = answerEntry;
-      state.students[state.studentId].lastSeen = Date.now();
-      render();
+      const prevStudent = state.students[gid] || {
+        seat: state.studentSeat,
+        name: state.studentName,
+        answers: {}
+      };
 
-      sendRoomMessage(state.roomPin, {
+      state.students[gid] = {
+        ...prevStudent,
+        seat: state.studentSeat,
+        name: state.studentName,
+        online: true,
+        lastSeen: Date.now(),
+        answers: {
+          ...(prevStudent.answers || {}),
+          [q.id]: answerEntry
+        }
+      };
+
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "5824";
+      sendRoomMessage(activePin, {
         type: "student_answer",
         studentId: state.studentId,
         seat: state.studentSeat,
@@ -1108,7 +1246,44 @@
         answerEntry
       });
 
+      playSubmitSound();
+      render();
       showToast("已送出答案！", "info");
+    }
+
+    function teacherUpdateRoom(patch = {}) {
+      if (typeof patch.currentIndex === "number") {
+        state.currentIndex = Math.max(0, Math.min(QUESTIONS.length - 1, patch.currentIndex));
+      }
+      if (typeof patch.revealed === "boolean") {
+        state.revealed = patch.revealed;
+      }
+      if (typeof patch.finished === "boolean") {
+        state.finished = patch.finished;
+      }
+
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "5824";
+      sendRoomMessage(activePin, {
+        type: "teacher_state",
+        currentIndex: state.currentIndex,
+        revealed: state.revealed,
+        finished: state.finished
+      });
+
+      render();
+    }
+
+    function checkAutoStudentEntryImmediate() {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const roleParam = (params.get("role") || "").toLowerCase();
+        const roomParam = (params.get("room") || params.get("pin") || "").trim();
+        if (roleParam === "student" || /^\d{4}$/.test(roomParam)) {
+          enterStudentDirectNow(roomParam || "5824");
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
 
     function getSortedStudents(studentsMap) {
@@ -1119,7 +1294,7 @@
           const na = parseInt(a.seat, 10);
           const nb = parseInt(b.seat, 10);
           if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
-          return String(a.seat).localeCompare(String(b.seat), "zh-Hant");
+          return String(a.seat || "").localeCompare(String(b.seat || ""), "zh-Hant");
         });
     }
 
@@ -1167,6 +1342,10 @@
     }
 
     function renderLandingScreen() {
+      const gid = getOrCreateGuestId();
+      const shortCode = gid.slice(-4);
+      const saved = loadSavedStudentProfile(shortCode);
+
       return `
         <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8">
           <div class="max-w-4xl w-full text-center mb-8 animate-pop">
@@ -1179,7 +1358,7 @@
               五年級國小社會科互動測驗
             </h1>
             <p class="text-emerald-100 text-base sm:text-xl max-w-2xl mx-auto leading-relaxed">
-              支援大螢幕逐題投影、QR Code 掃碼直接作答、免登入即開即用，以及一鍵揭曉答案與教學解析
+              支援大螢幕逐題投影、QR Code 掃碼加入作答、自由填寫座號與姓名，以及一鍵揭曉答案與教學解析
             </p>
           </div>
 
@@ -1191,7 +1370,7 @@
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">教師端（大螢幕投影）</h2>
                 <p class="text-emerald-100 text-sm sm:text-base leading-relaxed mb-6">
-                  產生 4 位數房間代碼與 QR Code，小朋友掃碼免登入直接進考卷作答，由老師控制切換題目與揭曉答案。
+                  產生 4 位數房間代碼與 QR Code，小朋友掃碼即可填寫座號姓名並作答，由老師控制切換題目與揭曉答案。
                 </p>
               </div>
               <div class="space-y-3">
@@ -1211,21 +1390,34 @@
                 <div class="w-14 h-14 rounded-2xl bg-sky-400 text-slate-950 flex items-center justify-center text-2xl font-black mb-4 shadow">
                   📱
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">學生端（免登入直接作答）</h2>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">學生端（填寫座號與姓名）</h2>
                 <p class="text-emerald-100 text-sm sm:text-base leading-relaxed mb-4">
-                  掃碼後免填座號姓名，直接進入測驗作答！也可以點下方按鈕或輸入房間代碼直接開始。
+                  可以輸入座號與姓名（或直接點下方按鈕馬上開始，進考卷後也能隨時修改）。
                 </p>
 
+                <div class="grid grid-cols-3 gap-3 mb-3">
+                  <div>
+                    <label for="landing-seat" class="block text-xs font-bold text-yellow-300 mb-1">座號</label>
+                    <input id="landing-seat" type="text" maxlength="6" value="${saved.seat}" placeholder="例：07"
+                      class="w-full px-3 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 text-white text-base font-black" />
+                  </div>
+                  <div class="col-span-2">
+                    <label for="landing-name" class="block text-xs font-bold text-yellow-300 mb-1">姓名／暱稱</label>
+                    <input id="landing-name" type="text" maxlength="16" value="${saved.name.startsWith("平板#") ? "" : saved.name}" placeholder="例：王小明"
+                      class="w-full px-3 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 text-white text-base font-bold" />
+                  </div>
+                </div>
+
                 <div>
-                  <label class="block text-xs font-bold text-yellow-300 mb-1">教室房間代碼（選填，4 位數字）</label>
+                  <label for="input-pin" class="block text-xs font-bold text-emerald-200 mb-1">教室房間代碼（選填，4 位數字）</label>
                   <input id="input-pin" type="tel" maxlength="4" value="${state.roomPin}" placeholder="留空或輸入例如：5824"
-                    class="w-full px-4 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 text-white text-lg font-black tracking-widest" />
+                    class="w-full px-4 py-2 rounded-xl bg-[#143528] border border-emerald-400/40 text-white text-base font-black tracking-widest" />
                 </div>
               </div>
 
               <button id="btn-student-direct" type="button"
                 class="w-full mt-5 py-4 px-5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-lg sm:text-xl shadow-lg cursor-pointer transition-all">
-                ✏️ 免登入直接開始作答
+                ✏️ 開始作答
               </button>
             </div>
           </div>
@@ -1238,7 +1430,14 @@
       document.getElementById("btn-start-offline")?.addEventListener("click", () => startTeacherScreen(false));
       document.getElementById("btn-student-direct")?.addEventListener("click", () => {
         const pinVal = document.getElementById("input-pin")?.value || state.roomPin;
-        enterStudentDirectNow(pinVal);
+        const seatVal = (document.getElementById("landing-seat")?.value || "").trim();
+        const nameVal = (document.getElementById("landing-name")?.value || "").trim();
+        saveStudentProfileToStorage(seatVal, nameVal);
+        enterStudentDirectNow(pinVal, {
+          seat: seatVal,
+          name: nameVal,
+          confirmed: Boolean(seatVal || nameVal)
+        });
       });
     }
 
@@ -1295,11 +1494,14 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <button id="btn-toggle-sound" type="button" class="px-3.5 py-2 rounded-xl bg-[#245945] hover:bg-[#2C6B53] border border-emerald-300/40 text-yellow-300 font-black text-sm cursor-pointer">
+                ${state.soundEnabled ? "🔊 音效開" : "🔇 音效關"}
+              </button>
               <button id="btn-open-students" type="button" class="px-4 py-2 rounded-xl bg-[#245945] hover:bg-[#2C6B53] border-2 border-emerald-300/40 text-white font-black text-sm sm:text-base cursor-pointer">
-                👥 已加入：${totalOnline} 台
+                👥 已加入：${totalOnline} 人
               </button>
               <div class="px-4 py-2 rounded-xl bg-[#143528] border border-yellow-400/40 text-yellow-300 font-black text-sm sm:text-base">
-                📝 本題已答：${answeredCount} / ${totalOnline} 台
+                📝 本題已答：${answeredCount} / ${totalOnline} 人
               </div>
             </div>
           </header>
@@ -1360,7 +1562,7 @@
                         <div class="p-4 rounded-2xl border-2 flex items-center justify-between gap-3 ${cardCls}">
                           <span class="text-lg sm:text-xl font-bold">${opt}</span>
                           <div class="flex items-center gap-2 shrink-0">
-                            ${totalOnline > 0 ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#143528] text-sky-300 text-sm font-black">${cnt}台</span>` : ""}
+                            ${totalOnline > 0 ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#143528] text-sky-300 text-sm font-black">${cnt}人</span>` : ""}
                             ${state.revealed && isCorrect ? `<span class="text-2xl">✅</span>` : ""}
                           </div>
                         </div>
@@ -1369,7 +1571,7 @@
                   </div>
                 ` : `
                   <div class="p-4 rounded-2xl bg-[#163A2C] border-2 border-dashed border-emerald-400/40 text-emerald-200 text-lg">
-                    ✏️ 學生於平板輸入作答（目前已送出 ${answeredCount} 台）
+                    ✏️ 學生於平板輸入作答（目前已送出 ${answeredCount} 人）
                   </div>
                 `}
               </div>
@@ -1382,7 +1584,7 @@
                     </div>
                     ${totalOnline > 0 ? `
                       <div class="text-base font-black text-sky-300">
-                        本題答對：${correctStudents} / ${answeredCount} 台
+                        本題答對：${correctStudents} / ${answeredCount} 人
                       </div>
                     ` : ""}
                   </div>
@@ -1395,7 +1597,7 @@
 
             <aside class="lg:col-span-3 bg-[#163A2C] border-2 border-emerald-400/30 rounded-3xl p-4 flex flex-col items-center justify-between text-center shadow-xl">
               <div class="w-full">
-                <div class="text-sm font-black text-yellow-300 mb-2">📱 掃碼免登入直接作答</div>
+                <div class="text-sm font-black text-yellow-300 mb-2">📱 掃碼加入作答</div>
                 <div id="sidebar-qr-box" class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md flex items-center justify-center"></div>
                 <div class="mt-2.5 text-xs text-emerald-200 break-all bg-[#143528] p-2 rounded-xl border border-emerald-400/20">
                   ${joinUrl || "⚠️ 請點下方設定公開掃碼網址"}
@@ -1406,11 +1608,34 @@
                 <button id="btn-open-qr-text" type="button" class="w-full py-2.5 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-sm cursor-pointer">
                   🔍 放大 / 設定掃碼網址
                 </button>
-                <div class="text-xs text-emerald-300">
-                  已加入平板（${totalOnline}）：<br/>
-                  <span class="text-white font-bold">
-                    ${studentList.length === 0 ? "尚無平板加入" : studentList.map((s) => `${s.name}#${s.seat}`).join("、")}
-                  </span>
+                <div class="w-full text-left text-xs text-emerald-300">
+                  <div class="mb-1.5 font-bold">已加入學生（${totalOnline}）：</div>
+                  ${studentList.length === 0 ? `
+                    <div class="text-emerald-200/80 font-bold py-2 text-center bg-[#143528] rounded-xl border border-emerald-400/20">
+                      尚無學生加入
+                    </div>
+                  ` : `
+                    <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                      ${studentList.map((s) => {
+                        const label = formatStudentLabel(s.seat, s.name, s.id.slice(-4));
+                        const avatar = getAnimalAvatar(s.id || label);
+                        const hasAnswered = Boolean(s.answers && s.answers[q.id] !== undefined);
+                        return `
+                          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#143528] border border-emerald-400/25">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <span class="text-base shrink-0">${avatar}</span>
+                              <span class="text-white font-bold truncate">${label}</span>
+                            </div>
+                            <span class="px-1.5 py-0.5 rounded text-[11px] font-black shrink-0 ${
+                              hasAnswered ? "bg-emerald-800 text-yellow-300" : "bg-[#1E4D3B] text-emerald-300"
+                            }">
+                              ${hasAnswered ? "已答" : "作答中"}
+                            </span>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  `}
                 </div>
               </div>
             </aside>
@@ -1464,22 +1689,22 @@
             <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-5 sm:p-7 max-w-xl w-full text-center shadow-2xl animate-pop my-auto">
               <div class="flex items-center justify-between mb-3">
                 <span class="px-3 py-1 rounded-full bg-yellow-400 text-emerald-950 font-black text-sm">
-                  教室代碼：${state.roomPin}（掃碼免登入）
+                  教室代碼：${state.roomPin}
                 </span>
                 <button id="btn-close-qr-modal" type="button" class="px-3 py-1 rounded-xl bg-[#245945] text-white font-bold text-sm cursor-pointer">
                   ✕ 關閉
                 </button>
               </div>
               <h3 class="text-2xl sm:text-3xl font-black text-white mb-1">請小朋友用平板掃碼加入</h3>
-              <p class="text-emerald-200 text-sm mb-4">掃碼點開網址後，免登入直接進入測驗作答！</p>
+              <p class="text-emerald-200 text-sm mb-4">掃碼點開網址後，可填寫座號與姓名再作答！</p>
 
               <div id="modal-qr-box" class="w-52 h-52 mx-auto bg-white p-3 rounded-2xl shadow-xl flex items-center justify-center mb-4"></div>
 
               <div class="text-left bg-[#143528] p-4 rounded-2xl border ${isRestricted ? "border-yellow-400" : "border-emerald-400/30"} mb-4 space-y-2">
                 <div class="text-xs sm:text-sm font-black text-yellow-300">
                   ${isRestricted
-                    ? "⚠️ 請貼上免登入可公開開啟的網址，iPad 掃碼才能直接開："
-                    : "✅ 已取得可掃描網址！iPad 掃碼後會直接進入作答畫面（免登入）："}
+                    ? "⚠️ 請貼上可公開開啟的網址，iPad 掃碼才能直接開："
+                    : "✅ 已取得可掃描網址！iPad 掃碼後即可填寫座號姓名並作答："}
                 </div>
                 <div class="flex gap-2 pt-1">
                   <input id="input-custom-url" type="url" value="${state.customBaseUrl}" placeholder="貼上公開的網頁網址（例如 GitHub Pages 網址）"
@@ -1509,22 +1734,27 @@
           <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-[#163A2C] border-2 border-emerald-300/50 rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-2xl font-black text-yellow-300">👥 已加入平板（${studentList.length} 台）</h3>
+                <h3 class="text-2xl font-black text-yellow-300">👥 已加入學生（${studentList.length} 人）</h3>
                 <button id="btn-close-students" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#245945] text-white font-bold text-sm cursor-pointer">
                   ✕ 關閉
                 </button>
               </div>
               <div class="overflow-y-auto space-y-2.5 pr-1">
                 ${studentList.length === 0 ? `
-                  <div class="text-center py-10 text-emerald-200 text-lg">目前還沒有平板加入，請讓小朋友掃描 QR Code 或點選免登入直接作答。</div>
+                  <div class="text-center py-10 text-emerald-200 text-lg">目前還沒有學生加入，請讓小朋友掃描 QR Code 或輸入座號姓名開始作答。</div>
                 ` : studentList.map((s) => {
                   const ans = s.answers ? s.answers[currentQ.id] : undefined;
                   const score = computeStudentScore(s);
+                  const label = formatStudentLabel(s.seat, s.name, s.id.slice(-4));
+                  const avatar = getAnimalAvatar(s.id || label);
                   return `
                     <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#245945] border border-emerald-400/30">
-                      <div>
-                        <span class="font-black text-lg text-white">${s.name} #${s.seat}</span>
-                        <span class="ml-2 text-xs text-emerald-200">（累計答對 ${score.correctCount} 題・${score.points}分）</span>
+                      <div class="flex items-center gap-3">
+                        <span class="text-2xl">${avatar}</span>
+                        <div>
+                          <span class="font-black text-lg text-white">${label}</span>
+                          <span class="ml-2 text-xs text-emerald-200">（累計答對 ${score.correctCount} 題・${score.points}分）</span>
+                        </div>
                       </div>
                       <span class="px-3 py-1 rounded-xl text-sm font-black ${
                         ans ? "bg-emerald-700 text-yellow-300" : "bg-[#143528] text-emerald-300"
@@ -1569,27 +1799,33 @@
     function renderTeacherSummary(studentList) {
       const ranked = [...studentList]
         .map((s) => ({ ...s, ...computeStudentScore(s) }))
-        .sort((a, b) => b.correctCount - a.correctCount || String(a.seat).localeCompare(String(b.seat)));
+        .sort((a, b) => b.correctCount - a.correctCount || String(a.seat || "").localeCompare(String(b.seat || "")));
 
       return `
         <div class="flex-1 flex flex-col max-w-5xl mx-auto w-full p-4 sm:p-8 justify-between gap-6">
           <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-6 sm:p-8 text-center shadow-2xl animate-pop">
-            <div class="text-5xl mb-3">🏆</div>
-            <h2 class="text-3xl sm:text-4xl font-black text-yellow-300 mb-2">五年級社會科互動測驗・作答總結</h2>
-            <p class="text-emerald-100 text-lg">共 ${ranked.length} 台平板參與作答</p>
+            <div class="flex justify-end mb-2">
+              <button id="btn-replay-fanfare" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#245945] hover:bg-[#2C6B53] border border-yellow-400/50 text-yellow-300 text-xs sm:text-sm font-black cursor-pointer">
+                🎺 再播一次頒獎音效
+              </button>
+            </div>
+            <div class="text-5xl mb-3 animate-podium">🏆</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-yellow-300 mb-2">五年級社會科互動測驗・前三名榮譽榜</h2>
+            <p class="text-emerald-100 text-lg">共 ${ranked.length} 位學生參與作答</p>
 
             ${ranked.length === 0 ? `
-              <div class="py-10 text-emerald-200 text-xl">目前尚無平板作答紀錄。</div>
+              <div class="py-10 text-emerald-200 text-xl">目前尚無作答紀錄。</div>
             ` : `
               <div class="mt-6 space-y-3 max-w-2xl mx-auto text-left">
                 ${ranked.map((s, idx) => {
-                  const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+                  const placeTitle = idx === 0 ? "🥇 第一名" : idx === 1 ? "🥈 第二名" : idx === 2 ? "🥉 第三名" : `#${idx + 1}`;
+                  const label = formatStudentLabel(s.seat, s.name, s.id.slice(-4));
                   return `
-                    <div class="flex items-center justify-between px-5 py-4 rounded-2xl bg-[#245945] border-2 ${idx < 3 ? "border-yellow-400" : "border-emerald-400/30"}">
+                    <div class="flex items-center justify-between px-5 py-4 rounded-2xl bg-[#245945] border-2 ${idx < 3 ? "border-yellow-400 animate-podium" : "border-emerald-400/30"}">
                       <div class="flex items-center gap-3">
-                        <span class="text-2xl font-black w-10 text-center">${medal}</span>
+                        <span class="px-3 py-1 rounded-xl ${idx < 3 ? "bg-yellow-400 text-emerald-950" : "bg-[#143528] text-emerald-200"} text-base sm:text-lg font-black shrink-0">${placeTitle}</span>
                         <div>
-                          <div class="text-xl font-black text-white">${s.name} #${s.seat}</div>
+                          <div class="text-xl font-black text-white">${label}</div>
                           <div class="text-sm text-emerald-200">共作答 ${s.answeredCount} 題</div>
                         </div>
                       </div>
@@ -1614,6 +1850,12 @@
     }
 
     function bindTeacherEvents() {
+      document.getElementById("btn-toggle-sound")?.addEventListener("click", toggleSoundSetting);
+      document.getElementById("btn-replay-fanfare")?.addEventListener("click", () => {
+        state.soundEnabled = true;
+        playPodiumFanfareSound();
+        showToast("🎺 播放前三名慶祝音效！", "success");
+      });
       document.getElementById("btn-back-home")?.addEventListener("click", () => {
         state.role = "landing";
         state.finished = false;
@@ -1686,6 +1928,7 @@
       });
 
       document.getElementById("btn-reveal")?.addEventListener("click", () => {
+        playCorrectSound();
         teacherUpdateRoom({ revealed: true });
       });
 
@@ -1694,6 +1937,7 @@
       });
 
       document.getElementById("btn-finish-quiz")?.addEventListener("click", () => {
+        playPodiumFanfareSound();
         teacherUpdateRoom({ finished: true });
       });
 
@@ -1704,11 +1948,18 @@
 
     function renderStudentScreen() {
       const q = QUESTIONS[state.currentIndex];
-      const myRecord = state.students[state.studentId] || { seat: state.studentSeat, name: state.studentName, answers: {} };
+      const shortCode = (state.studentId || getOrCreateGuestId()).slice(-4);
+      const myRecord = state.students[state.studentId] || {
+        seat: state.studentSeat,
+        name: state.studentName,
+        answers: {}
+      };
       const myAnsObj = myRecord.answers ? myRecord.answers[q.id] : undefined;
       const hasSubmitted = myAnsObj !== undefined;
       const myScore = computeStudentScore(myRecord);
       const onlineStudents = getSortedStudents(state.students);
+      const myLabel = formatStudentLabel(state.studentSeat, state.studentName, shortCode);
+      const displayNameInput = state.studentName && !state.studentName.startsWith("平板#") ? state.studentName : "";
 
       if (state.finished) {
         return `
@@ -1716,7 +1967,7 @@
             <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-8 w-full shadow-2xl animate-pop">
               <div class="text-6xl mb-4">🎉</div>
               <h2 class="text-3xl font-black text-yellow-300 mb-2">測驗結束囉！</h2>
-              <p class="text-xl font-bold text-white mb-6">平板 #${state.studentSeat}</p>
+              <p class="text-xl font-bold text-white mb-6">${myLabel}</p>
               <div class="bg-[#245945] rounded-2xl p-5 border border-emerald-400/40 mb-6">
                 <div class="text-emerald-200 text-base mb-1">作答表現</div>
                 <div class="text-4xl font-black text-yellow-300">答對 ${myScore.correctCount} 題</div>
@@ -1731,13 +1982,16 @@
       return `
         <div class="flex-1 flex flex-col max-w-3xl mx-auto w-full p-3 sm:p-5 gap-4">
           <header class="bg-[#163A2C] border-2 border-emerald-400/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-md">
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-black text-base">
-                免登入作答 #${state.studentSeat}
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-black text-sm sm:text-base">
+                ${myLabel}
               </span>
               <span class="text-emerald-200 text-sm font-bold hidden sm:inline">房間 #${state.roomPin}</span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <button id="btn-student-sound" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#245945] text-yellow-300 text-xs font-black border border-emerald-400/30 cursor-pointer">
+                ${state.soundEnabled ? "🔊" : "🔇"}
+              </button>
               <span class="text-yellow-300 font-black text-base">答對：${myScore.correctCount} 題</span>
               <button id="btn-student-leave" class="px-3 py-1.5 rounded-xl bg-emerald-900 text-emerald-200 text-xs font-bold border border-emerald-400/30 cursor-pointer">
                 回首頁
@@ -1745,20 +1999,49 @@
             </div>
           </header>
 
-          <div class="bg-[#163A2C]/90 border border-emerald-400/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2">
-            <span class="text-xs sm:text-sm font-black text-yellow-300">
-              👥 目前已連線（${Math.max(1, onlineStudents.length)} 台）：
-            </span>
-            ${onlineStudents.length === 0 ? `
-              <span class="px-2.5 py-0.5 rounded-lg bg-[#245945] text-white text-xs font-bold">
-                平板#${state.studentSeat}（已連線）
-              </span>
-            ` : onlineStudents.map((s) => `
-              <span class="px-2.5 py-0.5 rounded-lg ${s.id === state.studentId ? "bg-sky-500 text-slate-950" : "bg-[#245945] text-emerald-100"} text-xs font-black">
-                ${s.name || `平板#${s.seat}`}${s.id === state.studentId ? "（我）" : ""}
-              </span>
-            `).join("")}
-          </div>
+          <section class="bg-[#163A2C] border-2 ${state.profileConfirmed ? "border-emerald-400/35" : "border-yellow-400"} rounded-2xl p-3.5 sm:p-4 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="text-sm font-black text-yellow-300">
+                ✏️ 編輯我的座號與姓名${state.profileConfirmed ? "（已儲存，可隨時修改）" : "（建議先填寫再作答，也可直接作答）"}
+              </div>
+              <div class="text-xs text-emerald-200">
+                👥 目前已連線（${Math.max(1, onlineStudents.length)} 人）
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div class="sm:col-span-3">
+                <input id="student-edit-seat" type="text" maxlength="6" value="${state.studentSeat}" placeholder="座號（例：07）"
+                  class="w-full px-3 py-2 rounded-xl bg-[#143528] border border-emerald-400/50 focus:border-yellow-400 focus:outline-none text-white text-base font-black" />
+              </div>
+              <div class="sm:col-span-6">
+                <input id="student-edit-name" type="text" maxlength="16" value="${displayNameInput}" placeholder="輸入你的姓名或暱稱..."
+                  class="w-full px-3 py-2 rounded-xl bg-[#143528] border border-emerald-400/50 focus:border-yellow-400 focus:outline-none text-white text-base font-bold" />
+              </div>
+              <div class="sm:col-span-3">
+                <button id="btn-save-student-profile" type="button"
+                  class="w-full py-2 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-sm sm:text-base cursor-pointer transition-all">
+                  儲存資料
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+              ${onlineStudents.length === 0 ? `
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#245945] text-white text-xs font-bold">
+                  ${myLabel}（我）
+                </span>
+              ` : onlineStudents.map((s) => {
+                const sCode = s.id.slice(-4);
+                const sLabel = formatStudentLabel(s.seat, s.name, sCode);
+                return `
+                  <span class="px-2.5 py-0.5 rounded-lg ${s.id === state.studentId ? "bg-sky-400 text-slate-950" : "bg-[#245945] text-emerald-100"} text-xs font-black">
+                    ${sLabel}${s.id === state.studentId ? "（我）" : ""}
+                  </span>
+                `;
+              }).join("")}
+            </div>
+          </section>
 
           <div class="bg-[#245945] border-2 border-emerald-300/40 rounded-3xl p-5 sm:p-6 shadow-xl flex-1 flex flex-col justify-between">
             <div>
@@ -1946,14 +2229,36 @@
       const myRecord = state.students[state.studentId] || { answers: {} };
       const myAnsObj = myRecord.answers ? myRecord.answers[q.id] : undefined;
 
+      document.getElementById("btn-student-sound")?.addEventListener("click", toggleSoundSetting);
       document.getElementById("btn-student-leave")?.addEventListener("click", () => {
         state.role = "landing";
         state.finished = false;
         render();
       });
 
+      const syncDraftProfileInputs = () => {
+        const seatEl = document.getElementById("student-edit-seat");
+        const nameEl = document.getElementById("student-edit-name");
+        if (seatEl) state.studentSeat = seatEl.value.trim();
+        if (nameEl) {
+          const val = nameEl.value.trim();
+          const shortCode = (state.studentId || getOrCreateGuestId()).slice(-4);
+          state.studentName = val || `平板#${shortCode}`;
+        }
+      };
+
+      document.getElementById("student-edit-seat")?.addEventListener("input", syncDraftProfileInputs);
+      document.getElementById("student-edit-name")?.addEventListener("input", syncDraftProfileInputs);
+
+      document.getElementById("btn-save-student-profile")?.addEventListener("click", () => {
+        const seatVal = document.getElementById("student-edit-seat")?.value || "";
+        const nameVal = document.getElementById("student-edit-name")?.value || "";
+        updateStudentProfile(seatVal, nameVal);
+      });
+
       document.querySelectorAll(".student-single-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          syncDraftProfileInputs();
           const val = btn.getAttribute("data-single-opt");
           submitStudentAnswer(val);
         });
@@ -1961,6 +2266,7 @@
 
       document.querySelectorAll(".student-multi-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          syncDraftProfileInputs();
           const val = btn.getAttribute("data-multi-opt");
           if (state.draftMulti.length === 0 && myAnsObj && Array.isArray(myAnsObj.value)) {
             state.draftMulti = [...myAnsObj.value];
@@ -1975,6 +2281,7 @@
       });
 
       document.getElementById("btn-submit-multi")?.addEventListener("click", () => {
+        syncDraftProfileInputs();
         if (state.draftMulti.length === 0) {
           showToast("請至少勾選一個選項再送出喔！", "error");
           return;
@@ -1984,6 +2291,7 @@
 
       document.querySelectorAll(".student-order-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          syncDraftProfileInputs();
           const val = btn.getAttribute("data-order-opt");
           if (!state.draftOrder.includes(val)) {
             state.draftOrder.push(val);
@@ -1998,6 +2306,7 @@
       });
 
       document.getElementById("btn-submit-order")?.addEventListener("click", () => {
+        syncDraftProfileInputs();
         if (state.draftOrder.length === q.options.length) {
           submitStudentAnswer([...state.draftOrder]);
         }
@@ -2008,6 +2317,7 @@
       });
 
       document.getElementById("btn-submit-text")?.addEventListener("click", () => {
+        syncDraftProfileInputs();
         const inputEl = document.getElementById("student-text-input");
         const val = (inputEl ? inputEl.value : state.draftText).trim();
         if (!val) {
