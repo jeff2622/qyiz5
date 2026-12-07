@@ -660,16 +660,21 @@
       }, 2800);
     }
 
+    // 每次開啟分頁產生唯一不重疊的裝置識別碼，避免同班共用平板時彼此覆蓋
+    let memoryGuestId = "";
     function getOrCreateGuestId() {
+      if (memoryGuestId) return memoryGuestId;
       try {
-        let gid = sessionStorage.getItem("quiz_guest_id");
+        let gid = sessionStorage.getItem("quiz_guest_id_v2");
         if (!gid) {
-          gid = "pad_" + Math.random().toString(36).slice(2, 7).toUpperCase();
-          sessionStorage.setItem("quiz_guest_id", gid);
+          gid = "pad_" + Date.now().toString(36).slice(-3).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+          sessionStorage.setItem("quiz_guest_id_v2", gid);
         }
+        memoryGuestId = gid;
         return gid;
       } catch (e) {
-        return "pad_" + Math.random().toString(36).slice(2, 7).toUpperCase();
+        memoryGuestId = "pad_" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        return memoryGuestId;
       }
     }
 
@@ -685,8 +690,8 @@
 
     function loadSavedStudentProfile(fallbackShortCode) {
       try {
-        const savedSeat = localStorage.getItem("quiz_student_seat") || "";
-        const savedName = localStorage.getItem("quiz_student_name") || "";
+        const savedSeat = sessionStorage.getItem("quiz_student_seat_v2") || "";
+        const savedName = sessionStorage.getItem("quiz_student_name_v2") || "";
         return {
           seat: savedSeat.trim(),
           name: savedName.trim() || `平板#${fallbackShortCode}`
@@ -701,8 +706,8 @@
 
     function saveStudentProfileToStorage(seat, name) {
       try {
-        localStorage.setItem("quiz_student_seat", seat);
-        localStorage.setItem("quiz_student_name", name);
+        sessionStorage.setItem("quiz_student_seat_v2", seat);
+        sessionStorage.setItem("quiz_student_name_v2", name);
       } catch (e) {}
     }
 
@@ -723,6 +728,7 @@
       studentName: "",
       profileConfirmed: false,
       currentIndex: 0,
+      questionStartedAt: Date.now(),
       revealed: false,
       finished: false,
       students: {},
@@ -739,11 +745,34 @@
 
     let syncChannel = null;
     let ntfyEventSource = null;
-    let heartbeatTimer = null;
     let audioCtx = null;
+    let deferredRenderTimer = null;
     const processedEventIds = new Set();
 
-    // 使用 Web Audio API 即時合成音效，無須外部音檔，避免教室網路或瀏覽器擋音檔
+    // 檢查使用者目前是否正在打字輸入（避免其他同學連線訊息打斷打字造成閃爍或跳掉）
+    function isUserTypingInInput() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = (active.tagName || "").toUpperCase();
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+
+    function scheduleSafeRender() {
+      if (isUserTypingInInput()) {
+        if (deferredRenderTimer) clearTimeout(deferredRenderTimer);
+        deferredRenderTimer = setTimeout(() => {
+          deferredRenderTimer = null;
+          scheduleSafeRender();
+        }, 450);
+        return;
+      }
+      if (deferredRenderTimer) {
+        clearTimeout(deferredRenderTimer);
+        deferredRenderTimer = null;
+      }
+      render();
+    }
+
     function getAudioContext() {
       if (!state.soundEnabled) return null;
       try {
@@ -778,7 +807,6 @@
       osc.stop(ctx.currentTime + startOffset + duration + 0.02);
     }
 
-    // 小朋友送出作答時的輕快提示音
     function playSubmitSound() {
       const ctx = getAudioContext();
       if (!ctx) return;
@@ -786,7 +814,6 @@
       playToneNote(ctx, 659.25, 0.08, 0.12, "triangle", 0.14);
     }
 
-    // 揭曉正確答案或答對時的歡呼音
     function playCorrectSound() {
       const ctx = getAudioContext();
       if (!ctx) return;
@@ -796,11 +823,9 @@
       playToneNote(ctx, 1046.5, 0.32, 0.28, "sine", 0.2);
     }
 
-    // 最後全班總結揭曉第一、二、三名時的頒獎慶祝號角音效
     function playPodiumFanfareSound() {
       const ctx = getAudioContext();
       if (!ctx) return;
-      // 莊嚴輕快的頒獎進行曲旋律（C5 - E5 - G5 - C6 - G5 - C6）
       playToneNote(ctx, 523.25, 0.0, 0.14, "triangle", 0.2);
       playToneNote(ctx, 659.25, 0.14, 0.14, "triangle", 0.2);
       playToneNote(ctx, 783.99, 0.28, 0.14, "triangle", 0.2);
@@ -852,12 +877,24 @@
       }).catch(() => {});
     }
 
+    function mergeStudentAnswers(existingAnswers = {}, incomingAnswers = {}) {
+      const merged = { ...existingAnswers };
+      Object.entries(incomingAnswers || {}).forEach(([qId, entry]) => {
+        if (!entry) return;
+        const prev = merged[qId];
+        if (!prev || (entry.submittedAt || 0) >= (prev.submittedAt || 0)) {
+          merged[qId] = entry;
+        }
+      });
+      return merged;
+    }
+
     function handleIncomingRoomMessage(msg) {
       if (!msg || typeof msg !== "object") return;
       if (msg.eventId && processedEventIds.has(msg.eventId)) return;
       if (msg.eventId) {
         processedEventIds.add(msg.eventId);
-        if (processedEventIds.size > 400) {
+        if (processedEventIds.size > 500) {
           const firstKey = processedEventIds.values().next().value;
           processedEventIds.delete(firstKey);
         }
@@ -869,15 +906,16 @@
       if (msg.type === "student_join" || msg.type === "student_heartbeat") {
         if (!msg.studentId) return;
         const prev = state.students[msg.studentId] || { answers: {} };
+        const mergedAnswers = mergeStudentAnswers(prev.answers, msg.allAnswers);
         state.students[msg.studentId] = {
           seat: msg.seat !== undefined ? msg.seat : (prev.seat ?? ""),
           name: msg.name || prev.name || `平板#${msg.studentId.slice(-4)}`,
           online: true,
           lastSeen: Date.now(),
-          answers: prev.answers || {}
+          answers: mergedAnswers
         };
-        if (state.role === "teacher" || state.role === "student") {
-          render();
+        if (state.role === "teacher") {
+          scheduleSafeRender();
         }
       } else if (msg.type === "student_answer") {
         if (!msg.studentId || !msg.questionId) return;
@@ -887,10 +925,10 @@
           online: true,
           answers: {}
         };
-        const updatedAnswers = {
-          ...(prev.answers || {}),
-          [msg.questionId]: msg.answerEntry
-        };
+        let updatedAnswers = mergeStudentAnswers(prev.answers, msg.allAnswers);
+        if (msg.answerEntry) {
+          updatedAnswers[msg.questionId] = msg.answerEntry;
+        }
         state.students[msg.studentId] = {
           ...prev,
           seat: msg.seat !== undefined ? msg.seat : prev.seat,
@@ -899,22 +937,34 @@
           lastSeen: Date.now(),
           answers: updatedAnswers
         };
-        if (state.role === "teacher" || state.role === "student") {
-          render();
+        if (state.role === "teacher") {
+          scheduleSafeRender();
         }
       } else if (msg.type === "teacher_state") {
         const prevIdx = state.currentIndex;
-        if (typeof msg.currentIndex === "number") {
+        const prevRev = state.revealed;
+        const prevFin = state.finished;
+
+        let changed = false;
+        if (typeof msg.currentIndex === "number" && msg.currentIndex !== prevIdx) {
           state.currentIndex = msg.currentIndex;
-          if (state.currentIndex !== prevIdx) {
-            state.draftMulti = [];
-            state.draftOrder = [];
-            state.draftText = "";
-          }
+          state.questionStartedAt = Date.now();
+          state.draftMulti = [];
+          state.draftOrder = [];
+          state.draftText = "";
+          changed = true;
         }
-        if (typeof msg.revealed === "boolean") state.revealed = msg.revealed;
-        if (typeof msg.finished === "boolean") state.finished = msg.finished;
-        if (state.role === "student") {
+        if (typeof msg.revealed === "boolean" && msg.revealed !== prevRev) {
+          state.revealed = msg.revealed;
+          changed = true;
+        }
+        if (typeof msg.finished === "boolean" && msg.finished !== prevFin) {
+          state.finished = msg.finished;
+          changed = true;
+        }
+
+        // 學生端只有在老師真的切換題目、揭曉答案或結束測驗時才重新繪製，完全不會因同學輸入而閃爍
+        if (state.role === "student" && changed) {
           render();
         }
       } else if (msg.type === "teacher_sync_request") {
@@ -1081,6 +1131,7 @@
       state.role = "teacher";
       state.roomPin = pin;
       state.currentIndex = 0;
+      state.questionStartedAt = Date.now();
       state.revealed = false;
       state.finished = false;
       state.students = {};
@@ -1106,9 +1157,9 @@
       state.studentId = gid;
       state.studentSeat = seatVal;
       state.studentName = finalName;
-      // 掃碼或未確認資料時，先讓學生填寫座號與姓名送出，再進入作答區
       state.profileConfirmed = Boolean(options.confirmed);
       state.role = "student";
+      state.questionStartedAt = Date.now();
       state.draftMulti = [];
       state.draftOrder = [];
       state.draftText = "";
@@ -1129,7 +1180,8 @@
         type: "student_join",
         studentId: gid,
         seat: seatVal,
-        name: finalName
+        name: finalName,
+        allAnswers: prevAnswers
       });
       sendRoomMessage(pin, {
         type: "teacher_sync_request",
@@ -1164,7 +1216,8 @@
         type: "student_join",
         studentId: gid,
         seat: seatVal,
-        name: finalName
+        name: finalName,
+        allAnswers: state.students[gid].answers || {}
       });
 
       render();
@@ -1213,10 +1266,13 @@
       const gid = state.studentId || getOrCreateGuestId();
       state.studentId = gid;
       const isCorrect = evaluateAnswer(q, value);
+      const now = Date.now();
+      const responseMs = Math.max(200, Math.min(300000, now - (state.questionStartedAt || now)));
       const answerEntry = {
         value,
         correct: isCorrect,
-        submittedAt: Date.now()
+        submittedAt: now,
+        responseMs
       };
 
       const prevStudent = state.students[gid] || {
@@ -1225,16 +1281,18 @@
         answers: {}
       };
 
+      const updatedAnswers = {
+        ...(prevStudent.answers || {}),
+        [q.id]: answerEntry
+      };
+
       state.students[gid] = {
         ...prevStudent,
         seat: state.studentSeat,
         name: state.studentName,
         online: true,
-        lastSeen: Date.now(),
-        answers: {
-          ...(prevStudent.answers || {}),
-          [q.id]: answerEntry
-        }
+        lastSeen: now,
+        answers: updatedAnswers
       };
 
       const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "5824";
@@ -1244,7 +1302,8 @@
         seat: state.studentSeat,
         name: state.studentName,
         questionId: q.id,
-        answerEntry
+        answerEntry,
+        allAnswers: updatedAnswers
       });
 
       playSubmitSound();
@@ -1255,6 +1314,7 @@
     function teacherUpdateRoom(patch = {}) {
       if (typeof patch.currentIndex === "number") {
         state.currentIndex = Math.max(0, Math.min(QUESTIONS.length - 1, patch.currentIndex));
+        state.questionStartedAt = Date.now();
       }
       if (typeof patch.revealed === "boolean") {
         state.revealed = patch.revealed;
@@ -1280,7 +1340,6 @@
         const roleParam = (params.get("role") || "").toLowerCase();
         const roomParam = (params.get("room") || params.get("pin") || "").trim();
         if (roleParam === "student" || /^\d{4}$/.test(roomParam)) {
-          // 掃碼進入時強制先進入填寫座號與姓名的報到畫面，送出後才開啟題目
           enterStudentDirectNow(roomParam || "5824", { confirmed: false });
           return true;
         }
@@ -1304,16 +1363,27 @@
       const ansMap = studentRecord?.answers || {};
       let answeredCount = 0;
       let correctCount = 0;
+      let totalResponseMs = 0;
+      let lastSubmitAt = Number.MAX_SAFE_INTEGER;
+
       Object.values(ansMap).forEach((entry) => {
         if (entry !== undefined && entry !== null) {
           answeredCount++;
-          if (entry.correct) correctCount++;
+          if (entry.correct) {
+            correctCount++;
+            totalResponseMs += typeof entry.responseMs === "number" ? entry.responseMs : 15000;
+          }
+          if (typeof entry.submittedAt === "number") {
+            lastSubmitAt = entry.submittedAt;
+          }
         }
       });
       return {
         answeredCount,
         correctCount,
-        points: correctCount * 10
+        points: correctCount * 10,
+        totalResponseMs,
+        lastSubmitAt
       };
     }
 
@@ -1802,7 +1872,17 @@
     function renderTeacherSummary(studentList) {
       const ranked = [...studentList]
         .map((s) => ({ ...s, ...computeStudentScore(s) }))
-        .sort((a, b) => b.correctCount - a.correctCount || String(a.seat || "").localeCompare(String(b.seat || "")));
+        .sort((a, b) => {
+          // 1. 答對題數多者優先
+          if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+          // 2. 答對題數相同時，累計答對題目耗時較短（反應較快）者優先
+          if (a.correctCount > 0 && a.totalResponseMs !== b.totalResponseMs) {
+            return a.totalResponseMs - b.totalResponseMs;
+          }
+          // 3. 最後比較作答題數與座號
+          if (b.answeredCount !== a.answeredCount) return b.answeredCount - a.answeredCount;
+          return String(a.seat || "").localeCompare(String(b.seat || ""), "zh-Hant");
+        });
 
       return `
         <div class="flex-1 flex flex-col max-w-5xl mx-auto w-full p-4 sm:p-8 justify-between gap-6">
@@ -1814,7 +1894,7 @@
             </div>
             <div class="text-5xl mb-3 animate-podium">🏆</div>
             <h2 class="text-3xl sm:text-4xl font-black text-yellow-300 mb-2">五年級社會科互動測驗・前三名榮譽榜</h2>
-            <p class="text-emerald-100 text-lg">共 ${ranked.length} 位學生參與作答</p>
+            <p class="text-emerald-100 text-lg">共 ${ranked.length} 位學生參與作答（依答對題數與作答速度排名）</p>
 
             ${ranked.length === 0 ? `
               <div class="py-10 text-emerald-200 text-xl">目前尚無作答紀錄。</div>
@@ -1823,13 +1903,14 @@
                 ${ranked.map((s, idx) => {
                   const placeTitle = idx === 0 ? "🥇 第一名" : idx === 1 ? "🥈 第二名" : idx === 2 ? "🥉 第三名" : `#${idx + 1}`;
                   const label = formatStudentLabel(s.seat, s.name, s.id.slice(-4));
+                  const secText = s.correctCount > 0 ? `・耗時 ${(s.totalResponseMs / 1000).toFixed(1)}秒` : "";
                   return `
                     <div class="flex items-center justify-between px-5 py-4 rounded-2xl bg-[#245945] border-2 ${idx < 3 ? "border-yellow-400 animate-podium" : "border-emerald-400/30"}">
                       <div class="flex items-center gap-3">
                         <span class="px-3 py-1 rounded-xl ${idx < 3 ? "bg-yellow-400 text-emerald-950" : "bg-[#143528] text-emerald-200"} text-base sm:text-lg font-black shrink-0">${placeTitle}</span>
                         <div>
                           <div class="text-xl font-black text-white">${label}</div>
-                          <div class="text-sm text-emerald-200">共作答 ${s.answeredCount} 題</div>
+                          <div class="text-sm text-emerald-200">共作答 ${s.answeredCount} 題${secText}</div>
                         </div>
                       </div>
                       <div class="text-right">
@@ -1960,7 +2041,6 @@
       const myAnsObj = myRecord.answers ? myRecord.answers[q.id] : undefined;
       const hasSubmitted = myAnsObj !== undefined;
       const myScore = computeStudentScore(myRecord);
-      const onlineStudents = getSortedStudents(state.students);
       const myLabel = formatStudentLabel(state.studentSeat, state.studentName, shortCode);
       const displayNameInput = state.studentName && !state.studentName.startsWith("平板#") ? state.studentName : "";
 
@@ -1982,7 +2062,6 @@
         `;
       }
 
-      // 掃碼進入後，先顯示「填寫座號與姓名並送出」畫面，送出後才開啟題目作答
       if (!state.profileConfirmed) {
         return `
           <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 max-w-xl mx-auto w-full">
@@ -2045,13 +2124,13 @@
             </div>
           </header>
 
-          <section class="bg-[#163A2C] border-2 ${state.profileConfirmed ? "border-emerald-400/35" : "border-yellow-400"} rounded-2xl p-3.5 sm:p-4 shadow-md">
+          <section class="bg-[#163A2C] border-2 border-emerald-400/35 rounded-2xl p-3.5 sm:p-4 shadow-md">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div class="text-sm font-black text-yellow-300">
-                ✏️ 編輯我的座號與姓名${state.profileConfirmed ? "（已儲存，可隨時修改）" : "（建議先填寫再作答，也可直接作答）"}
+                ✏️ 編輯我的座號與姓名（可隨時修改）
               </div>
               <div class="text-xs text-emerald-200">
-                👥 目前已連線（${Math.max(1, onlineStudents.length)} 人）
+                ✅ 已報到：${myLabel}
               </div>
             </div>
 
@@ -2070,22 +2149,6 @@
                   儲存資料
                 </button>
               </div>
-            </div>
-
-            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-              ${onlineStudents.length === 0 ? `
-                <span class="px-2.5 py-0.5 rounded-lg bg-[#245945] text-white text-xs font-bold">
-                  ${myLabel}（我）
-                </span>
-              ` : onlineStudents.map((s) => {
-                const sCode = s.id.slice(-4);
-                const sLabel = formatStudentLabel(s.seat, s.name, sCode);
-                return `
-                  <span class="px-2.5 py-0.5 rounded-lg ${s.id === state.studentId ? "bg-sky-400 text-slate-950" : "bg-[#245945] text-emerald-100"} text-xs font-black">
-                    ${sLabel}${s.id === state.studentId ? "（我）" : ""}
-                  </span>
-                `;
-              }).join("")}
             </div>
           </section>
 
