@@ -1106,6 +1106,7 @@
       state.studentId = gid;
       state.studentSeat = seatVal;
       state.studentName = finalName;
+      // 掃碼或未確認資料時，先讓學生填寫座號與姓名送出，再進入作答區
       state.profileConfirmed = Boolean(options.confirmed);
       state.role = "student";
       state.draftMulti = [];
@@ -1279,7 +1280,8 @@
         const roleParam = (params.get("role") || "").toLowerCase();
         const roomParam = (params.get("room") || params.get("pin") || "").trim();
         if (roleParam === "student" || /^\d{4}$/.test(roomParam)) {
-          enterStudentDirectNow(roomParam || "5824");
+          // 掃碼進入時強制先進入填寫座號與姓名的報到畫面，送出後才開啟題目
+          enterStudentDirectNow(roomParam || "5824", { confirmed: false });
           return true;
         }
       } catch (e) {}
@@ -1615,7 +1617,7 @@
                       尚無學生加入
                     </div>
                   ` : `
-                    <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                    <div class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
                       ${studentList.map((s) => {
                         const label = formatStudentLabel(s.seat, s.name, s.id.slice(-4));
                         const avatar = getAnimalAvatar(s.id || label);
@@ -1623,13 +1625,14 @@
                         return `
                           <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#143528] border border-emerald-400/25">
                             <div class="flex items-center gap-2 min-w-0">
+                              <span class="w-7 h-7 rounded-full bg-[#245945] border border-emerald-300/40 flex items-center justify-center text-base shrink-0">👤</span>
                               <span class="text-base shrink-0">${avatar}</span>
                               <span class="text-white font-bold truncate">${label}</span>
                             </div>
                             <span class="px-1.5 py-0.5 rounded text-[11px] font-black shrink-0 ${
                               hasAnswered ? "bg-emerald-800 text-yellow-300" : "bg-[#1E4D3B] text-emerald-300"
                             }">
-                              ${hasAnswered ? "已答" : "作答中"}
+                              ${hasAnswered ? "已答" : "已登入"}
                             </span>
                           </div>
                         `;
@@ -1979,6 +1982,49 @@
         `;
       }
 
+      // 掃碼進入後，先顯示「填寫座號與姓名並送出」畫面，送出後才開啟題目作答
+      if (!state.profileConfirmed) {
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 max-w-xl mx-auto w-full">
+            <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-6 sm:p-8 w-full shadow-2xl animate-pop">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-black text-sm">
+                  房間 #${state.roomPin}
+                </span>
+                <button id="btn-student-leave" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-900 text-emerald-200 text-xs font-bold border border-emerald-400/30 cursor-pointer">
+                  回首頁
+                </button>
+              </div>
+
+              <div class="text-center mb-6">
+                <div class="text-5xl mb-2">🙋‍♂️</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-yellow-300 mb-1">請先填寫你的座號與姓名</h2>
+                <p class="text-emerald-100 text-sm sm:text-base">填寫完成並按「送出，開始作答」後，才會開啟題目喔！</p>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <label for="checkin-seat" class="block text-sm font-black text-yellow-300 mb-1.5">座號</label>
+                  <input id="checkin-seat" type="text" maxlength="6" value="${state.studentSeat}" placeholder="例如：07"
+                    class="w-full px-4 py-3 rounded-2xl bg-[#143528] border-2 border-emerald-400/50 focus:border-yellow-400 focus:outline-none text-white text-xl font-black" />
+                </div>
+
+                <div>
+                  <label for="checkin-name" class="block text-sm font-black text-yellow-300 mb-1.5">姓名／暱稱</label>
+                  <input id="checkin-name" type="text" maxlength="16" value="${displayNameInput}" placeholder="請輸入你的名字..."
+                    class="w-full px-4 py-3 rounded-2xl bg-[#143528] border-2 border-emerald-400/50 focus:border-yellow-400 focus:outline-none text-white text-xl font-bold" />
+                </div>
+
+                <button id="btn-checkin-submit" type="button"
+                  class="w-full mt-2 py-4 px-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-xl shadow-lg cursor-pointer transition-all">
+                  ✅ 送出，開始作答
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       return `
         <div class="flex-1 flex flex-col max-w-3xl mx-auto w-full p-3 sm:p-5 gap-4">
           <header class="bg-[#163A2C] border-2 border-emerald-400/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-md">
@@ -2234,6 +2280,16 @@
         state.role = "landing";
         state.finished = false;
         render();
+      });
+
+      document.getElementById("btn-checkin-submit")?.addEventListener("click", () => {
+        const seatVal = document.getElementById("checkin-seat")?.value || "";
+        const nameVal = document.getElementById("checkin-name")?.value || "";
+        if (!nameVal.trim() && !seatVal.trim()) {
+          showToast("請至少輸入座號或姓名再送出喔！", "error");
+          return;
+        }
+        updateStudentProfile(seatVal, nameVal);
       });
 
       const syncDraftProfileInputs = () => {
