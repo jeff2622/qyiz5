@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五年級社會科互動測驗系統｜護眼綠底大螢幕版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-board: #1E4D3B;
+      --bg-board-dark: #163A2C;
+      --bg-card: #245945;
+      --bg-card-hover: #2C6B53;
+      --accent-gold: #FACC15;
+      --accent-sky: #38BDF8;
+    }
+    * {
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg-board);
+      color: #FFFFFF;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #163A2C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3B7A62;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4E967A;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yellow-400 selection:text-emerald-950">
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <template id="taiwan-map-template">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2 tracking-wide">【附圖：臺灣原住民族分布示意圖】</div>
+      <svg viewBox="0 0 360 400" class="w-full max-w-[280px] sm:max-w-[320px] h-auto drop-shadow-md">
+        <rect x="0" y="0" width="360" height="400" rx="16" fill="#0F2D22" />
+        <path d="M185,35 C205,40 225,58 228,82 C230,108 222,135 218,168 C214,205 208,245 198,288 C192,315 186,345 178,365 C172,365 166,348 160,322 C152,292 136,262 128,225 C120,185 124,142 138,105 C150,72 168,42 185,35 Z"
+              fill="#2B6E54" stroke="#A7F3D0" stroke-width="2.5" />
+        <path d="M182,62 C194,75 198,110 194,155 C190,205 184,258 176,315 C168,295 162,255 164,205 C166,155 172,95 182,62 Z"
+              fill="#1E4D3B" stroke="#6EE7B7" stroke-width="1.2" stroke-dasharray="3,2" />
+        <text x="142" y="175" fill="#FDE047" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-12 142,175)">西部平原</text>
+        <text x="144" y="190" fill="#D1FAE5" font-size="9" text-anchor="middle" transform="rotate(-12 144,190)">(多為漢人聚落)</text>
+        <ellipse cx="238" cy="336" rx="8" ry="11" fill="#2B6E54" stroke="#A7F3D0" stroke-width="1.5" />
+        <circle cx="92" cy="215" r="4" fill="#2B6E54" stroke="#A7F3D0" stroke-width="1.2" />
+        <circle cx="86" cy="224" r="3" fill="#2B6E54" stroke="#A7F3D0" stroke-width="1.2" />
+        <g font-size="10.5" font-weight="700" fill="#FFFFFF">
+          <rect x="14" y="68" width="54" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="82" text-anchor="middle">賽夏族</text>
+          <line x1="68" y1="78" x2="158" y2="85" stroke="#38BDF8" stroke-width="1" />
+          <rect x="14" y="128" width="54" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="142" text-anchor="middle">賽德克族</text>
+          <line x1="68" y1="138" x2="174" y2="132" stroke="#38BDF8" stroke-width="1" />
+          <rect x="14" y="156" width="54" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="170" text-anchor="middle">邵族</text>
+          <line x1="68" y1="166" x2="165" y2="164" stroke="#38BDF8" stroke-width="1" />
+          <rect x="14" y="218" width="54" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="232" text-anchor="middle">鄒族</text>
+          <line x1="68" y1="228" x2="165" y2="215" stroke="#38BDF8" stroke-width="1" />
+          <rect x="8" y="246" width="66" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="260" text-anchor="middle">卡那卡那富族</text>
+          <line x1="74" y1="256" x2="164" y2="245" stroke="#38BDF8" stroke-width="1" />
+          <rect x="8" y="274" width="66" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="288" text-anchor="middle">拉阿魯哇族</text>
+          <line x1="74" y1="284" x2="166" y2="262" stroke="#38BDF8" stroke-width="1" />
+          <rect x="14" y="302" width="54" height="20" rx="5" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1" />
+          <text x="41" y="316" text-anchor="middle">魯凱族</text>
+          <line x1="68" y1="312" x2="174" y2="288" stroke="#38BDF8" stroke-width="1" />
+        </g>
+        <g font-size="10.5" font-weight="700" fill="#FFFFFF">
+          <rect x="276" y="64" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="78" text-anchor="middle">泰雅族</text>
+          <line x1="276" y1="74" x2="188" y2="85" stroke="#FACC15" stroke-width="1" />
+          <rect x="276" y="94" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="108" text-anchor="middle">太魯閣族</text>
+          <line x1="276" y1="104" x2="206" y2="128" stroke="#FACC15" stroke-width="1" />
+          <rect x="272" y="124" width="70" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="138" text-anchor="middle">撒奇萊雅族</text>
+          <line x1="272" y1="134" x2="215" y2="148" stroke="#FACC15" stroke-width="1" />
+          <rect x="276" y="154" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="168" text-anchor="middle">噶瑪蘭族</text>
+          <line x1="276" y1="164" x2="216" y2="168" stroke="#FACC15" stroke-width="1" />
+          <rect x="276" y="186" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="200" text-anchor="middle">布農族</text>
+          <line x1="276" y1="196" x2="184" y2="205" stroke="#FACC15" stroke-width="1" />
+          <rect x="276" y="218" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="232" text-anchor="middle">阿美族</text>
+          <line x1="276" y1="228" x2="206" y2="225" stroke="#FACC15" stroke-width="1" />
+          <rect x="276" y="252" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="266" text-anchor="middle">卑南族</text>
+          <line x1="276" y1="262" x2="196" y2="274" stroke="#FACC15" stroke-width="1" />
+          <rect x="276" y="286" width="62" height="20" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="307" y="300" text-anchor="middle">排灣族</text>
+          <line x1="276" y1="296" x2="184" y2="318" stroke="#FACC15" stroke-width="1" />
+          <rect x="262" y="326" width="86" height="26" rx="5" fill="#1E4D3B" stroke="#FACC15" stroke-width="1" />
+          <text x="305" y="338" text-anchor="middle">雅美族(達悟族)</text>
+          <text x="305" y="349" fill="#FDE047" font-size="8.5" text-anchor="middle">周邊島嶼(蘭嶼)</text>
+          <line x1="262" y1="336" x2="246" y2="336" stroke="#FACC15" stroke-width="1" />
+        </g>
+      </svg>
+    </div>
+  </template>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "荷蘭人建立教堂和學校，並用羅馬字母拼寫部分原住民語言，目的在傳播天主教。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "荷蘭人傳播的是「基督新教（基督教）」，在臺灣北部傳播「天主教」的是西班牙人。"
+      },
+      {
+        id: 2,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "新石器時代人類的食物供應比過去更不穩定。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "新石器時代人類開始懂得農耕與畜牧，食物來源比舊石器時代採集狩獵更加穩定。"
+      },
+      {
+        id: 3,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "十七世紀，荷蘭人與西班牙人都在臺灣從事貿易活動，當時，荷蘭人占領臺灣南部，西班牙人則占領臺灣北部。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！荷蘭人以臺灣南部（安平、臺南一帶）為據點，西班牙人則占領臺灣北部（雞籠、淡水）。"
+      },
+      {
+        id: 4,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "鄭成功從福建出發，先攻取金門，再進攻臺灣，擊敗當時在臺灣經營的荷蘭人，並在臺灣建立政權。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "鄭成功是從金門料羅灣出發，先攻取「澎湖」，再橫渡黑水溝進攻臺灣（鹿耳門）。"
+      },
+      {
+        id: 5,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "花蓮縣光復鄉馬太鞍溼地的阿美族人所打造的「巴拉告」魚屋，可以把大大小小的魚全都一網打盡。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "「巴拉告」生態捕魚法只抓大魚、放走小魚與蝦蟹，展現阿美族人尊重自然與生態永續的智慧。"
+      },
+      {
+        id: 6,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "鹿皮在日本被用於製作盔甲內襯、衣物和其他工藝品，因此荷蘭人會以交換日常用品、貨幣買賣等方式跟原住民購買鹿皮，再將鹿皮外銷到日本。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！臺灣當時梅花鹿數量龐大，鹿皮是荷蘭聯合東印度公司外銷日本的重要商品。"
+      },
+      {
+        id: 7,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "因為史前時代尚未出現文字，所以臺灣原住民族的傳說都已全部消失，沒有流傳下來。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "雖然史前時代沒有文字，但原住民族透過「口耳相傳」與「歌謠吟唱」，將祖先的傳說與文化代代流傳下來。"
+      },
+      {
+        id: 8,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "臺灣的八仙洞考古遺址原本在山地，因為地震頻繁而逐漸靠近海邊。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "剛好相反！八仙洞海蝕洞原本位於海邊，因為板塊運動、地殼不斷隆起，才逐漸高出海岸線。"
+      },
+      {
+        id: 9,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "大航海時代，荷蘭人與西班牙人先後來到臺灣，一南一北，各自興建城堡作為貿易的據點，他們都向中國商人購買絲綢和瓷器。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！荷蘭與西班牙來到東亞，都是為了與中國商人貿易，購買珍貴的絲綢、瓷器等商品轉賣獲利。"
+      },
+      {
+        id: 10,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "卑南考古遺址出土的陶罐只能用來儲存食物。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "卑南遺址出土的陶罐除了儲存食物與盛水外，也常作為石板棺內的「陪葬品」或祭祀用途。"
+      },
+      {
+        id: 11,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "1. 下列關於鄭經的敘述何者正確？",
+        options: ["① 投降於清帝國", "② 推廣伊斯蘭教", "③ 後人稱為國姓爺", "④ 在位期間由陳永華輔佐，推動各項建設"],
+        answer: "④ 在位期間由陳永華輔佐，推動各項建設",
+        explanation: "鄭成功（國姓爺）病逝後由兒子鄭經繼位，鄭經重用陳永華發展文教、農業與貿易；投降清帝國的是鄭克塽。"
+      },
+      {
+        id: 12,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "2. 下列何者「不是」製作「巴拉告」的材料？",
+        options: ["① 樹葉", "② 樹枝", "③ 竹筒", "④ 水泥"],
+        answer: "④ 水泥",
+        explanation: "「巴拉告」完全就地取材，使用竹筒、樹枝、樹葉等天然材料搭設三層魚屋，不使用水泥。"
+      },
+      {
+        id: 13,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "3. 下列哪一項是鄭氏政權在臺灣實施的教育政策？",
+        options: [
+          "① 以羅馬字母拼寫部分原住民語言",
+          "② 設立學校，將漢人的文化帶進臺灣",
+          "③ 因臺灣多為原住民，無法溝通，未實施教育政策",
+          "④ 沿用荷蘭人留下來的學校及政策"
+        ],
+        answer: "② 設立學校，將漢人的文化帶進臺灣",
+        explanation: "鄭氏政權採納陳永華建議，興建孔廟、設立學校並引進科舉制度，將漢人儒家文化帶入臺灣。"
+      },
+      {
+        id: 14,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "4. 下列哪些是鄭成功來到臺灣的原因？\n（甲）增加土地稅收　（乙）取得反清復明的基地　（丙）維持海上貿易據點　（丁）解決軍隊糧食不足的問題",
+        options: ["① 甲乙丙丁", "② 甲乙丙", "③ 甲乙丁", "④ 乙丙丁"],
+        answer: "④ 乙丙丁",
+        explanation: "鄭成功攻臺是為了取得反清復明的根據地（乙）、維持海上貿易據點（丙），以及解決軍隊糧食不足的問題（丁）。"
+      },
+      {
+        id: 15,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "5. 下列哪一種飾品較不會在十三行人的身上看到？",
+        options: ["① 玉質耳飾", "② 鑽石戒指", "③ 玻璃環", "④ 瑪瑙珠飾"],
+        answer: "② 鑽石戒指",
+        explanation: "十三行遺址出土了玉器、玻璃環、瑪瑙珠等交換而來的飾品，但當時並沒有現代切割工藝的鑽石戒指。"
+      },
+      {
+        id: 16,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "6. 百華正在整理參觀史前考古遺址的學習紀錄，請幫他確認下列哪一項內容「錯誤」？",
+        options: [
+          "① 使用磨製石器的時代也可能出現打製石器",
+          "② 陶罐的用途是用來儲存物品",
+          "③ 打製石器的技術比鐵製器物晚出現",
+          "④ 挖掘出新石器時代遺址的地層，一般而言會比金屬器時代遺址的地層古老"
+        ],
+        answer: "③ 打製石器的技術比鐵製器物晚出現",
+        explanation: "打製石器最早出現在「舊石器時代」，遠比金屬器時代的鐵製器物更早出現！"
+      },
+      {
+        id: 17,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "7. 十三行人會用哪些東西，和臺灣島內、外的人換取玻璃飾品？",
+        options: ["① 獸皮和陶器", "② 獸皮和瑪瑙", "③ 食物和陶器", "④ 食物和瑪瑙"],
+        answer: "① 獸皮和陶器",
+        explanation: "十三行人擁有煉鐵與製陶技術，會用「獸皮和陶器」與島內外人群交換瑪瑙珠、玻璃環等物品。"
+      },
+      {
+        id: 18,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "8. 下列關於陳永華的敘述，哪一項正確？",
+        options: [
+          "① 是鄭成功的老師",
+          "② 他建議在學校教授佛教經典",
+          "③ 為了推行文教政策，他建議停下反清復明的工作",
+          "④ 永華宮是後人紀念他的廟宇"
+        ],
+        answer: "④ 永華宮是後人紀念他的廟宇",
+        explanation: "陳永華是輔佐鄭經的重要謀士，推行儒家教育與「十年成長、十年教養、十年成聚」的復國計畫，臺南永華宮即為紀念他而建。"
+      },
+      {
+        id: 19,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "9. 下列哪一個原住民族，較早與漢人等島外來的人群接觸？",
+        options: [
+          "① 住在山地地區的布農族",
+          "② 住在東部海岸附近的撒奇萊雅族",
+          "③ 住在西部平原的平埔族群",
+          "④ 住在周邊島嶼的雅美族（達悟族）"
+        ],
+        answer: "③ 住在西部平原的平埔族群",
+        explanation: "西部平原地形平坦、港口多，漢人與歐洲人最早在此登陸開墾，因此平埔族群最先與外來人群頻繁接觸。"
+      },
+      {
+        id: 20,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "10. 根據出土器物與生活痕跡，下列哪一項「不是」十三行人的生活特色？",
+        options: ["① 畜養動物", "② 住在地下屋", "③ 種植農作物", "④ 與外地人交易"],
+        answer: "② 住在地下屋",
+        explanation: "十三行人居住的是防潮的「干欄式建築」（高腳屋），住在地下屋的是蘭嶼的雅美族（達悟族）。"
+      },
+      {
+        id: 21,
+        section: "三、填填看",
+        type: "text",
+        prompt: "1-1. 荷蘭人從他們在亞洲的據點【　　　】出發，先登陸澎湖，後來受到明帝國武力驅趕，便轉往臺灣。\n（請輸入空格內的地名）",
+        placeholder: "請輸入亞洲據點名稱（3個字）...",
+        answer: "巴達維亞",
+        acceptKeywords: ["巴達維亞"],
+        explanation: "荷蘭聯合東印度公司在亞洲的總部設於爪哇島的「巴達維亞」（今印尼雅加達）。"
+      },
+      {
+        id: 22,
+        section: "三、填填看",
+        type: "text",
+        prompt: "1-2. 荷蘭人從他們在亞洲的據點巴達維亞出發，先登陸澎湖，後來受到明帝國武力驅趕，便轉往【　　　】。\n（請輸入空格內的地名）",
+        placeholder: "請輸入轉往的地點（2個字）...",
+        answer: "臺灣",
+        acceptKeywords: ["臺灣", "台灣"],
+        explanation: "西元1624年，明帝國軍隊迫使荷蘭人撤出澎湖，荷蘭人隨即轉往大員（今臺南安平），開啟在「臺灣」的統治。"
+      },
+      {
+        id: 23,
+        section: "四、配合題",
+        type: "single",
+        prompt: "1-1. 鄭氏政權實施屯墾制度，請依據敘述選出正確代號：\n① 屯墾制度以何者為中心？",
+        options: ["甲、臺南", "乙、福建", "丙、左營", "丁、左鎮"],
+        answer: "甲、臺南",
+        explanation: "鄭氏政權以「甲、臺南（承天府）」為政治中心推行屯墾制度，解決軍民糧食問題。"
+      },
+      {
+        id: 24,
+        section: "四、配合題",
+        type: "single",
+        prompt: "1-2. 鄭氏政權實施屯墾制度，請依據敘述選出正確代號：\n② 何者因為軍隊屯墾而得名？（擇一代表）",
+        options: ["甲、臺南", "乙、福建", "丙、左營", "丁、左鎮"],
+        answer: "丙、左營",
+        explanation: "高雄「左營」、臺南「左鎮」、新營、林鳳營等地，都是因為鄭氏軍隊駐紮屯墾而得名的地名（丙、丁皆因軍隊屯墾得名）。"
+      },
+      {
+        id: 25,
+        section: "四、配合題",
+        type: "single",
+        prompt: "1-3. 鄭氏政權實施屯墾制度，請依據敘述選出正確代號：\n③ 鄭氏招募什麼地方的漢人前來開墾？",
+        options: ["甲、臺南", "乙、福建", "丙、左營", "丁、左鎮"],
+        answer: "乙、福建",
+        explanation: "除了軍隊屯墾外，鄭氏政權也積極招募中國東南沿海（如「乙、福建」、廣東）的漢人渡海來臺開墾。"
+      },
+      {
+        id: 26,
+        section: "四、配合題",
+        type: "multi",
+        prompt: "2. 下列敘述哪些「和荷蘭人有關」？（複選，請點選所有符合荷蘭人的項目）",
+        options: [
+          "甲、興建聖多明哥城",
+          "乙、興建普羅民遮城",
+          "丙、興建熱蘭遮城",
+          "丁、興建聖薩爾瓦多城",
+          "戊、在雞籠建立貿易據點",
+          "己、在淡水建立城堡"
+        ],
+        answer: ["乙、興建普羅民遮城", "丙、興建熱蘭遮城"],
+        explanation: "和「荷蘭人」有關的是：乙（普羅民遮城）、丙（熱蘭遮城）。其餘甲、丁、戊、己皆為「西班牙人」在臺灣北部的建設！"
+      },
+      {
+        id: 27,
+        section: "五、圈圈看",
+        type: "single",
+        prompt: "1. 臺灣開始登上世界舞台，要從（ 史前時代 ／ 大航海時代 ）說起。",
+        options: ["史前時代", "大航海時代"],
+        answer: "大航海時代",
+        explanation: "十六、十七世紀「大航海時代」，歐洲船隊來到東亞，臺灣成為多方勢力交會的國際貿易轉運站。"
+      },
+      {
+        id: 28,
+        section: "五、圈圈看",
+        type: "single",
+        prompt: "2. 臺灣西邊的臺灣海峽有大量（ 漁船 ／ 貨櫃船 ）通過，是全球繁忙的海運航道之一。",
+        options: ["漁船", "貨櫃船"],
+        answer: "貨櫃船",
+        explanation: "臺灣海峽連接東北亞與東南亞，每天有大量國際「貨櫃船」與油輪航行通過，是全球最繁忙的海運航道之一。"
+      },
+      {
+        id: 29,
+        section: "五、圈圈看",
+        type: "single",
+        prompt: "3. 鄭芝龍透過海上貿易累積了大量財富，後來成為（ 明帝國 ／ 中華民國 ）的官員，但是當（ 荷蘭人 ／ 清帝國 ）攻入福建時，他卻選擇投降。",
+        options: [
+          "明帝國 ； 清帝國",
+          "明帝國 ； 荷蘭人",
+          "中華民國 ； 清帝國",
+          "中華民國 ； 荷蘭人"
+        ],
+        answer: "明帝國 ； 清帝國",
+        explanation: "鄭芝龍原本接受「明帝國」招撫成為官員，後來「清帝國」軍隊攻入福建時選擇投降，兒子鄭成功則堅持反清復明。"
+      },
+      {
+        id: 30,
+        section: "五、圈圈看",
+        type: "single",
+        prompt: "4. 十七世紀，（ 西班牙人 ／ 荷蘭人 ）從巴達維亞出發，登陸澎湖，以便與中國和其他地區貿易。",
+        options: ["西班牙人", "荷蘭人"],
+        answer: "荷蘭人",
+        explanation: "「荷蘭人」以爪哇巴達維亞為亞洲總部，並曾佔領澎湖要求與中國通商，後來轉往臺灣發展。"
+      },
+      {
+        id: 31,
+        section: "六、排出正確的順序",
+        type: "order",
+        prompt: "1. 請將史前人類器物製作技術與生活技能，依據出現年代「由早到晚」依序點選排列：",
+        options: ["甲、使用火", "乙、製作鐵器", "丙、農耕行為"],
+        answer: ["甲、使用火", "丙、農耕行為", "乙、製作鐵器"],
+        explanation: "正確順序：甲、使用火（舊石器時代） → 丙、農耕行為（新石器時代） → 乙、製作鐵器（金屬器時代）。"
+      },
+      {
+        id: 32,
+        section: "六、排出正確的順序",
+        type: "order",
+        prompt: "2. 大航海時代，有許多不同的勢力來到臺灣從事貿易。請依照年代順序，「由先到後」依序點選排列：",
+        options: ["甲、荷蘭商人", "乙、中國與日本海商", "丙、西班牙商人"],
+        answer: ["乙、中國與日本海商", "甲、荷蘭商人", "丙、西班牙商人"],
+        explanation: "正確順序：乙、中國與日本海商（最早在臺灣沿海進行走私與貿易） → 甲、荷蘭商人（1624年入臺） → 丙、西班牙商人（1626年登陸北臺灣）。"
+      },
+      {
+        id: 33,
+        section: "七、看圖回答問題",
+        type: "single",
+        hasMap: true,
+        prompt: "1. 請觀察右側（上方）的「臺灣原住民族分布示意圖」，可以發現政府認定的原住民族「沒有」分布在下列哪一個地區？",
+        options: ["① 東部平原", "② 西部平原", "③ 周邊島嶼", "④ 山地地區"],
+        answer: "② 西部平原",
+        explanation: "從分布圖可以看到，東部平原（阿美族等）、周邊島嶼（雅美族/達悟族）、山地地區（泰雅族、布農族等）都有分布，唯獨「西部平原」沒有政府認定的原住民族聚落。"
+      },
+      {
+        id: 34,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "1. 一個世紀是多少年？",
+        placeholder: "請輸入年數（例如：100年）...",
+        answer: "100年",
+        acceptKeywords: ["100", "一百"],
+        explanation: "1 個世紀 ＝ 100 年。例如西元 1601～1700 年稱為十七世紀。"
+      },
+      {
+        id: 35,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "2. 賽德克族在狩獵時有哪些規範？請寫出兩種。",
+        placeholder: "請輸入兩種狩獵規範（例如：不濫殺、出發前占卜）...",
+        answer: "參考答案：① 只獵取需要的數量，不濫殺；② 懷孕或幼小的動物不獵捕；③ 不在非狩獵季節或禁獵區打獵；④ 出發前進行鳥占或夢占祈福。",
+        explanation: "賽德克族遵守 Gaya（祖訓）規範，狩獵前須占卜，且懷孕動物、幼獸不捕、不濫殺，維護山林生態平衡。"
+      },
+      {
+        id: 36,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "3. 臺灣最早的史前人類要滿足生活需求，必須依賴什麼要素？",
+        placeholder: "請輸入關鍵要素（例如：自然環境）...",
+        answer: "參考答案：必須依賴「自然環境」（例如採集野生植物、漁獵動物、居住在天然海蝕洞穴中）。",
+        acceptKeywords: ["自然", "環境"],
+        explanation: "舊石器時代的人類還不會農耕與蓋房子，完全依賴「自然環境」提供食物與天然洞穴遮風避雨。"
+      },
+      {
+        id: 37,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "1. 在史前時代，世界各地的人們大多以哪些方式，將族群的傳說流傳下來？（複選）",
+        options: ["① 口耳相傳", "② 文字記錄", "③ 歌謠吟唱", "④ 影音記錄"],
+        answer: ["① 口耳相傳", "③ 歌謠吟唱"],
+        explanation: "史前時代尚未發明文字（更沒有影音設備），因此全靠長輩「口耳相傳」與祭典時的「歌謠吟唱」保存歷史記憶。"
+      },
+      {
+        id: 38,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "2. 下列關於魯凱族「鬼湖傳說」的敘述，哪些正確？（複選）",
+        options: [
+          "① 這個傳說是以文字記錄的方式流傳下來",
+          "② 內容帶出族人在鬼湖周邊行動時應遵守的規範",
+          "③ 魯凱族相信鬼湖是梅花鹿神賜予他們的聖地",
+          "④ 族人不得在鬼湖邊大聲喧嘩，否則會被上天懲罰",
+          "⑤ 除了魯凱族，其他所有原住民族也都流傳著相同的鬼湖傳說"
+        ],
+        answer: [
+          "② 內容帶出族人在鬼湖周邊行動時應遵守的規範",
+          "④ 族人不得在鬼湖邊大聲喧嘩，否則會被上天懲罰"
+        ],
+        explanation: "鬼湖傳說（巴冷公主與百步蛇神）以口耳相傳流傳，提醒魯凱族人敬畏自然、在鬼湖周邊保持安靜不喧嘩。"
+      },
+      {
+        id: 39,
+        section: "十、活用題",
+        type: "single",
+        prompt: "1-1. 【情境】十七世紀有歐洲人登陸臺灣北部後，興建城堡作為據點，並在臺灣展開經營。\n請問：哪一國人可能會在臺灣北部興建城堡？",
+        options: ["① 葡萄牙人", "② 西班牙人", "③ 荷蘭人", "④ 義大利人"],
+        answer: "② 西班牙人",
+        explanation: "十七世紀在臺灣北部（雞籠和平島、淡水）興建聖薩爾瓦多城與聖多明哥城的是「西班牙人」。"
+      },
+      {
+        id: 40,
+        section: "十、活用題",
+        type: "single",
+        prompt: "1-2. 【承上題】這個歐洲國家（西班牙）來到臺灣的原因最可能是下列何者？",
+        options: ["① 對抗荷蘭人", "② 旅遊活動", "③ 貿易活動", "④ 傳教活動"],
+        answer: "③ 貿易活動",
+        explanation: "西班牙占領北臺灣最主要的目的，是為了在東亞建立轉運據點，與中國及日本進行「貿易活動」（並兼及傳教）。"
+      },
+      {
+        id: 41,
+        section: "十、活用題",
+        type: "text",
+        prompt: "1-3. 【承上題】這個歐洲國家（西班牙）的人是經由哪一個海洋來到臺灣北部？請寫出來。",
+        placeholder: "請輸入海洋名稱（3個字）...",
+        answer: "太平洋",
+        acceptKeywords: ["太平洋"],
+        explanation: "西班牙人當時以菲律賓馬尼拉為基地，向北航行經過「太平洋」來到臺灣北部。"
+      },
+      {
+        id: 42,
+        section: "十、活用題",
+        type: "single",
+        prompt: "2-1. 奕辰整理課文重點「重點甲：荷蘭人為了確保安全、從事貿易活動，興建熱蘭遮城。」\n根據重點甲，荷蘭人在熱蘭遮城裡最有可能進行下列哪一項活動？",
+        options: ["① 推廣儒家思想", "② 攻打西班牙人", "③ 買賣來自中國的瓷器", "④ 舉辦科舉考試"],
+        answer: "③ 買賣來自中國的瓷器",
+        explanation: "熱蘭遮城（今安平古堡）是荷蘭人的政治與貿易中樞，在此進行國際貿易，收購並轉賣中國的絲綢、瓷器與臺灣鹿皮、蔗糖。"
+      },
+      {
+        id: 43,
+        section: "十、活用題",
+        type: "single",
+        prompt: "2-2. 「重點乙：郭懷一事件後，荷蘭人於西元1653年興建普羅民遮城，以擴大防衛區域。」\n根據重點乙，下列哪一個選項符合荷蘭人興建普羅民遮城的目的？",
+        options: ["① 擴大種植面積", "② 防止漢人反抗", "③ 經營國際貿易買賣", "④ 選拔優秀的人才"],
+        answer: "② 防止漢人反抗",
+        explanation: "因荷蘭人對漢人課重稅引發「郭懷一事件」（漢人抗荷起義），事後荷蘭人興建普羅民遮城（今赤崁樓）以加強對漢人聚落的監控與防衛。"
+      },
+      {
+        id: 44,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "【閱讀短文】臺南市孔廟建於西元1665年，西元1666年落成，由陳永華以「十年成長，十年教養，十年成聚」的復國計畫，建議鄭經在承天府興建。剛建的時候只設大成殿，用來祭祀孔子，之後又設明倫堂作為講學之用，科舉考試制度也因此帶入臺灣。\n\n(1) 下列哪一個是臺南市孔廟最早興建的部分？",
+        options: ["① 明倫堂", "② 大成殿", "③ 永華宮", "④ 崇聖祠"],
+        answer: "② 大成殿",
+        explanation: "短文中明確提到：「剛建的時候只設『大成殿』，用來祭祀孔子，之後又設明倫堂」。"
+      },
+      {
+        id: 45,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "【承上題短文】\n(2) 承上題，該建築（大成殿）的興建目的是下列哪一個？",
+        options: ["① 講學場所", "② 祭祀鄭成功", "③ 舉行考試", "④ 祭祀孔子"],
+        answer: "④ 祭祀孔子",
+        explanation: "大成殿是孔廟的核心殿堂，主要用來「祭祀孔子」；一旁的「明倫堂」才是講學場所。"
+      },
+      {
+        id: 46,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "【承上題短文】\n(3) 文章中的「復國計畫」是指下列何者？",
+        options: ["① 驅逐原住民", "② 驅逐西班牙人", "③ 驅逐荷蘭人", "④ 反清復明"],
+        answer: "④ 反清復明",
+        explanation: "鄭氏政權在臺灣整軍經武、推行文教，最終政治目標是「反清復明」。"
+      },
+      {
+        id: 47,
+        section: "十一、題組題",
+        type: "text",
+        hasMap: true,
+        prompt: "2-1. 【看圖思考】安程觀察了根據現在的部落位置而繪製的原住民族分布圖，他發現西部平原最適合人們居住，可是卻少有政府認定的原住民族在此居住，為什麼會這樣呢？",
+        placeholder: "請輸入原因（例如：漢人移入開墾、與漢人融合）...",
+        answer: "參考答案：因為西部平原較早有大量漢人移入開墾，原本居住在此的原住民族（平埔族群）與漢人通婚、融合（漢化）或向山區遷移，因此現在政府認定的原住民族多分布在東部與山地。",
+        explanation: "這是臺灣歷史變遷的重要現象：平埔族群在清代以後與漢人高度融合，或遷往埔里、花東等地。"
+      },
+      {
+        id: 48,
+        section: "十一、題組題",
+        type: "text",
+        hasMap: true,
+        prompt: "2-2. 【看圖思考】身為原住民族的安程覺得自己的文化是臺灣重要的文化資產，可是他只是小學生，不知道怎麼守護這個文化，你可以幫他想個他可以做到的方法嗎？",
+        placeholder: "請寫出小學生能做到的文化守護方法...",
+        answer: "參考答案：① 認真學習並使用自己的族語；② 積極參與部落祭典與文化活動；③ 向長輩學習傳統歌謠、神話故事或編織工藝，並分享給同學認識。",
+        explanation: "從日常生活說族語、參與部落祭典、認識自己的家族故事做起，就是小學生守護文化最棒的方式！"
+      },
+      {
+        id: 49,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "1. 今日，世界各地的商人會將想要賣到臺灣的物品，裝在一種稱為＿＿＿的容器中，利用大型輪船透過海運的方式運往臺灣；臺灣也會將想要賣到世界各地的東西，裝在＿＿＿中，以同樣的方法銷往國際。這是現在各國運輸的主要方式，請問＿＿＿指的是什麼？",
+        options: ["① 瓷器", "② 貨櫃", "③ 行李箱", "④ 收納箱"],
+        answer: "② 貨櫃",
+        explanation: "現代全球海運普遍使用標準化的「貨櫃」裝載貨物，由大型貨櫃輪在臺灣海峽與世界各港口之間往返運輸。"
+      },
+      {
+        id: 50,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "2. 外婆跟芝瑜到菜園摘荷蘭豆，但是芝瑜不知道什麼是荷蘭豆，外婆就說它也可以叫豌豆，芝瑜不明白為什麼豌豆又叫荷蘭豆，外婆會如何說明？",
+        options: [
+          "① 荷蘭人最早種植的農作物",
+          "② 荷蘭人最愛吃的豆子",
+          "③ 荷蘭人引進臺灣的農作物",
+          "④ 荷蘭人賣的農作物"
+        ],
+        answer: "③ 荷蘭人引進臺灣的農作物",
+        explanation: "荷蘭統治時期引進許多農作物到臺灣種植，包括豌豆（荷蘭豆）、番茄、釋迦、玉米、高麗菜等，因此民間習慣稱為「荷蘭豆」。"
+      }
+    ];
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const palette = {
+        success: "bg-emerald-800 border-yellow-400 text-white",
+        error: "bg-rose-900 border-rose-300 text-white",
+        info: "bg-[#163A2C] border-sky-400 text-emerald-100"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-3 rounded-2xl border-2 shadow-xl text-sm sm:text-base font-bold animate-pop ${palette[type] || palette.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function getOrCreateGuestId() {
+      try {
+        let gid = sessionStorage.getItem("quiz_guest_id");
+        if (!gid) {
+          gid = "pad_" + Math.random().toString(36).slice(2, 7).toUpperCase();
+          sessionStorage.setItem("quiz_guest_id", gid);
+        }
+        return gid;
+      } catch (e) {
+        return "pad_" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      }
+    }
+
+    const state = {
+      role: "landing",
+      roomPin: "",
+      studentId: "",
+      studentSeat: "",
+      studentName: "",
+      currentIndex: 0,
+      revealed: false,
+      finished: false,
+      students: {},
+      draftMulti: [],
+      draftOrder: [],
+      draftText: "",
+      showStudentModal: false,
+      showQrModal: false,
+      customBaseUrl: "",
+      sectionFilter: "ALL",
+      syncStatus: "就緒"
+    };
+
+    let syncChannel = null;
+    let ntfyEventSource = null;
+    let heartbeatTimer = null;
+    const processedEventIds = new Set();
+
+    function getRoomTopic(pin) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "5824";
+      return `dchps-quiz-5th-${safePin}`;
+    }
+
+    function sendRoomMessage(pin, payload) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "5824";
+      const msg = {
+        ...payload,
+        pin: safePin,
+        eventId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ts: Date.now()
+      };
+      processedEventIds.add(msg.eventId);
+
+      try {
+        if (syncChannel) {
+          syncChannel.postMessage(msg);
+        }
+      } catch (e) {}
+
+      try {
+        localStorage.setItem(`quiz_room_msg_${safePin}`, JSON.stringify(msg));
+      } catch (e) {}
+
+      const topic = getRoomTopic(safePin);
+      fetch(`https://ntfy.sh/${topic}`, {
+        method: "POST",
+        body: JSON.stringify(msg)
+      }).catch(() => {});
+    }
+
+    function handleIncomingRoomMessage(msg) {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.eventId && processedEventIds.has(msg.eventId)) return;
+      if (msg.eventId) {
+        processedEventIds.add(msg.eventId);
+        if (processedEventIds.size > 400) {
+          const firstKey = processedEventIds.values().next().value;
+          processedEventIds.delete(firstKey);
+        }
+      }
+
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "5824";
+      if (msg.pin && msg.pin !== activePin) return;
+
+      if (msg.type === "student_join" || msg.type === "student_heartbeat") {
+        if (!msg.studentId) return;
+        const prev = state.students[msg.studentId] || { answers: {} };
+        state.students[msg.studentId] = {
+          seat: msg.seat || prev.seat || msg.studentId.slice(-4),
+          name: msg.name || prev.name || "平板作答",
+          online: true,
+          lastSeen: Date.now(),
+          answers: prev.answers || {}
+        };
+        if (state.role === "teacher" || state.role === "student") {
+          render();
+        }
+      } else if (msg.type === "student_answer") {
+        if (!msg.studentId || !msg.questionId) return;
+        const prev = state.students[msg.studentId] || {
+          seat: msg.seat || msg.studentId.slice(-4),
+          name: msg.name || "平板作答",
+          online: true,
+          answers: {}
+        };
+        const updatedAnswers = {
+          ...(prev.answers || {}),
+          [msg.questionId]: msg.answerEntry
+        };
+        state.students[msg.studentId] = {
+          ...prev,
+          seat: msg.seat || prev.seat,
+          name: msg.name || prev.name,
+          online: true,
+          lastSeen: Date.now(),
+          answers: updatedAnswers
+        };
+        if (state.role === "teacher" || state.role === "student") {
+          render();
+        }
+      } else if (msg.type === "teacher_state") {
+        const prevIdx = state.currentIndex;
+        if (typeof msg.currentIndex === "number") {
+          state.currentIndex = msg.currentIndex;
+          if (state.currentIndex !== prevIdx) {
+            state.draftMulti = [];
+            state.draftOrder = [];
+            state.draftText = "";
+          }
+        }
+        if (typeof msg.revealed === "boolean") state.revealed = msg.revealed;
+        if (typeof msg.finished === "boolean") state.finished = msg.finished;
+        if (state.role === "student") {
+          render();
+        }
+      } else if (msg.type === "teacher_sync_request") {
+        if (state.role === "teacher") {
+          sendRoomMessage(activePin, {
+            type: "teacher_state",
+            currentIndex: state.currentIndex,
+            revealed: state.revealed,
+            finished: state.finished
+          });
+        }
+      }
+    }
+
+    function connectRoomChannel(pin) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "5824";
+      try {
+        if (syncChannel) {
+          syncChannel.close();
+          syncChannel = null;
+        }
+      } catch (e) {}
+
+      try {
+        if (typeof BroadcastChannel === "function") {
+          syncChannel = new BroadcastChannel(`dchps_quiz_bc_${safePin}`);
+          syncChannel.onmessage = (ev) => handleIncomingRoomMessage(ev.data);
+        }
+      } catch (e) {}
+
+      try {
+        if (ntfyEventSource) {
+          ntfyEventSource.close();
+          ntfyEventSource = null;
+        }
+      } catch (e) {}
+
+      try {
+        const topic = getRoomTopic(safePin);
+        ntfyEventSource = new EventSource(`https://ntfy.sh/${topic}/sse`);
+        ntfyEventSource.onopen = () => {
+          state.syncStatus = "已連線";
+        };
+        ntfyEventSource.onmessage = (ev) => {
+          try {
+            const outer = JSON.parse(ev.data);
+            if (outer && outer.event === "message" && outer.message) {
+              const inner = JSON.parse(outer.message);
+              handleIncomingRoomMessage(inner);
+            }
+          } catch (err) {}
+        };
+        ntfyEventSource.onerror = () => {
+          state.syncStatus = "自動重連中";
+        };
+      } catch (e) {
+        state.syncStatus = "本機模式";
+      }
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (!ev.key || !ev.newValue) return;
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "5824";
+      if (ev.key === `quiz_room_msg_${activePin}`) {
+        try {
+          handleIncomingRoomMessage(JSON.parse(ev.newValue));
+        } catch (e) {}
+      }
+    });
+
+    function isRestrictedHostUrl(rawHref) {
+      if (!rawHref) return true;
+      const lower = rawHref.toLowerCase();
+      return (
+        lower.startsWith("file:") ||
+        lower.startsWith("blob:") ||
+        lower.startsWith("about:") ||
+        lower.includes("atari-embeds.googleusercontent.com") ||
+        lower.includes("sites.google.com/d/")
+      );
+    }
+
+    function getStudentJoinUrl(pin) {
+      const base = (state.customBaseUrl || "").trim();
+      const safePin = /^\d{4}$/.test(pin) ? pin : "5824";
+      if (base) {
+        try {
+          const url = new URL(base.startsWith("http") ? base : `https://${base}`);
+          url.searchParams.set("role", "student");
+          url.searchParams.set("room", safePin);
+          return url.toString();
+        } catch (e) {
+          const sep = base.includes("?") ? "&" : "?";
+          return `${base}${sep}role=student&room=${safePin}`;
+        }
+      }
+      try {
+        const currentHref = window.location.href;
+        if (isRestrictedHostUrl(currentHref)) {
+          return "";
+        }
+        const url = new URL(currentHref);
+        url.searchParams.set("role", "student");
+        url.searchParams.set("room", safePin);
+        url.searchParams.delete("pin");
+        return url.toString();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function renderQrToElement(elementId, text, pxSize = 180) {
+      const container = document.getElementById(elementId);
+      if (!container) return;
+
+      const targetText = (text || "").trim();
+      if (!targetText) {
+        container.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center bg-amber-50 text-emerald-950 p-2 rounded-lg text-center border-2 border-dashed border-amber-500">
+            <div class="text-xl mb-1">⚠️</div>
+            <div class="text-[11px] font-black leading-tight">請貼上可公開開啟的網址<br/>即可生成可掃描條碼</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (typeof window.qrcode === "function") {
+        try {
+          const qr = window.qrcode(0, "M");
+          qr.addData(targetText);
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 2;
+          const totalCells = count + quiet * 2;
+          let rects = "";
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0F172A" />`;
+              }
+            }
+          }
+          container.innerHTML = `
+            <svg viewBox="0 0 ${totalCells} ${totalCells}" width="${pxSize}" height="${pxSize}"
+                 class="block w-full h-full bg-white rounded-lg" shape-rendering="crispEdges" aria-label="教室加入 QR Code">
+              <rect x="0" y="0" width="${totalCells}" height="${totalCells}" fill="#FFFFFF" />
+              ${rects}
+            </svg>
+          `;
+          return;
+        } catch (err) {}
+      }
+
+      const encoded = encodeURIComponent(targetText);
+      container.innerHTML = `
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=${pxSize}x${pxSize}&margin=8&data=${encoded}"
+             alt="教室加入 QR Code"
+             class="block w-full h-full object-contain bg-white rounded-lg" />
+      `;
+    }
+
+    function startTeacherScreen(showQr = true) {
+      const pin = String(Math.floor(1000 + Math.random() * 9000));
+      state.role = "teacher";
+      state.roomPin = pin;
+      state.currentIndex = 0;
+      state.revealed = false;
+      state.finished = false;
+      state.students = {};
+      state.showQrModal = showQr;
+      connectRoomChannel(pin);
+      render();
+      showToast(`已建立教室（代碼 ${pin}），掃碼免登入即可顯示連線！`, "success");
+    }
+
+    function enterStudentDirectNow(rawPin) {
+      const pin = /^\d{4}$/.test(String(rawPin || "").trim())
+        ? String(rawPin).trim()
+        : (state.roomPin || "5824");
+
+      const gid = getOrCreateGuestId();
+      const shortCode = gid.slice(-4);
+      state.roomPin = pin;
+      state.studentId = gid;
+      state.studentSeat = shortCode;
+      state.studentName = `平板#${shortCode}`;
+      state.role = "student";
+      state.draftMulti = [];
+      state.draftOrder = [];
+      state.draftText = "";
+
+      if (!state.students[gid]) {
+        state.students[gid] = {
+          seat: shortCode,
+          name: `平板#${shortCode}`,
+          online: true,
+          lastSeen: Date.now(),
+          answers: {}
+        };
+      }
+
+      connectRoomChannel(pin);
+      render();
+
+      sendRoomMessage(pin, {
+        type: "student_join",
+        studentId: gid,
+        seat: shortCode,
+        name: `平板#${shortCode}`
+      });
+      sendRoomMessage(pin, {
+        type: "teacher_sync_request"
+      });
+
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(() => {
+        if (state.role === "student" && state.studentId) {
+          sendRoomMessage(state.roomPin, {
+            type: "student_heartbeat",
+            studentId: state.studentId,
+            seat: state.studentSeat,
+            name: state.studentName
+          });
+        }
+      }, 6000);
+    }
+
+    function checkAutoStudentEntryImmediate() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roleParam = params.get("role");
+        const roomParam = params.get("room");
+        if (roleParam === "student" || (roomParam && /^\d{4}$/.test(roomParam))) {
+          enterStudentDirectNow(roomParam || "5824");
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function teacherUpdateRoom(patch) {
+      if (typeof patch.currentIndex === "number" && patch.currentIndex !== state.currentIndex) {
+        state.draftMulti = [];
+        state.draftOrder = [];
+        state.draftText = "";
+      }
+      Object.assign(state, patch);
+      render();
+      sendRoomMessage(state.roomPin, {
+        type: "teacher_state",
+        currentIndex: state.currentIndex,
+        revealed: state.revealed,
+        finished: state.finished
+      });
+    }
+
+    function evaluateAnswer(question, submittedValue) {
+      if (question.type === "tf" || question.type === "single") {
+        return submittedValue === question.answer;
+      }
+      if (question.type === "multi") {
+        if (!Array.isArray(submittedValue) || !Array.isArray(question.answer)) return false;
+        if (submittedValue.length !== question.answer.length) return false;
+        const a = [...submittedValue].sort();
+        const b = [...question.answer].sort();
+        return a.every((val, idx) => val === b[idx]);
+      }
+      if (question.type === "order") {
+        if (!Array.isArray(submittedValue) || !Array.isArray(question.answer)) return false;
+        if (submittedValue.length !== question.answer.length) return false;
+        return submittedValue.every((val, idx) => val === question.answer[idx]);
+      }
+      if (question.type === "text") {
+        const cleanInput = String(submittedValue || "").trim().toLowerCase();
+        if (!cleanInput) return false;
+        if (Array.isArray(question.acceptKeywords) && question.acceptKeywords.length > 0) {
+          return question.acceptKeywords.some((kw) => cleanInput.includes(String(kw).toLowerCase()));
+        }
+        return cleanInput === String(question.answer || "").trim().toLowerCase();
+      }
+      return false;
+    }
+
+    function submitStudentAnswer(value) {
+      const q = QUESTIONS[state.currentIndex];
+      if (!q || state.revealed) return;
+      const isCorrect = evaluateAnswer(q, value);
+
+      if (!state.studentId) {
+        state.studentId = getOrCreateGuestId();
+        state.studentSeat = state.studentId.slice(-4);
+        state.studentName = `平板#${state.studentSeat}`;
+      }
+
+      const answerEntry = {
+        value,
+        correct: isCorrect,
+        time: Date.now()
+      };
+
+      if (!state.students[state.studentId]) {
+        state.students[state.studentId] = {
+          seat: state.studentSeat,
+          name: state.studentName,
+          online: true,
+          lastSeen: Date.now(),
+          answers: {}
+        };
+      }
+      state.students[state.studentId].answers[q.id] = answerEntry;
+      state.students[state.studentId].lastSeen = Date.now();
+      render();
+
+      sendRoomMessage(state.roomPin, {
+        type: "student_answer",
+        studentId: state.studentId,
+        seat: state.studentSeat,
+        name: state.studentName,
+        questionId: q.id,
+        answerEntry
+      });
+
+      showToast("已送出答案！", "info");
+    }
+
+    function getSortedStudents(studentsMap) {
+      if (!studentsMap || typeof studentsMap !== "object") return [];
+      return Object.entries(studentsMap)
+        .map(([id, info]) => ({ id, ...info }))
+        .sort((a, b) => {
+          const na = parseInt(a.seat, 10);
+          const nb = parseInt(b.seat, 10);
+          if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+          return String(a.seat).localeCompare(String(b.seat), "zh-Hant");
+        });
+    }
+
+    function computeStudentScore(studentRecord) {
+      const ansMap = studentRecord?.answers || {};
+      let answeredCount = 0;
+      let correctCount = 0;
+      Object.values(ansMap).forEach((entry) => {
+        if (entry !== undefined && entry !== null) {
+          answeredCount++;
+          if (entry.correct) correctCount++;
+        }
+      });
+      return {
+        answeredCount,
+        correctCount,
+        points: correctCount * 10
+      };
+    }
+
+    function formatAnswerDisplay(question, ans) {
+      if (Array.isArray(ans)) {
+        if (question.type === "order") {
+          return ans.join(" → ");
+        }
+        return ans.join(" 、 ");
+      }
+      return String(ans ?? "");
+    }
+
+    function copyJoinInfo() {
+      const joinUrl = getStudentJoinUrl(state.roomPin);
+      const textToCopy = `五年級社會科互動測驗｜房間代碼：${state.roomPin}｜加入網址：${joinUrl}`;
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = textToCopy;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(`已複製房間代碼 ${state.roomPin} 與加入網址！`, "success");
+      } catch (e) {
+        showToast(`房間代碼：${state.roomPin}`, "info");
+      }
+    }
+
+    function renderLandingScreen() {
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8">
+          <div class="max-w-4xl w-full text-center mb-8 animate-pop">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#163A2C] border border-emerald-400/40 text-yellow-300 text-sm sm:text-base font-bold mb-4 shadow">
+              <span>🌿 護眼黑板綠底白字模式</span>
+              <span>•</span>
+              <span>全卷共 50 題</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-wide text-white drop-shadow mb-3">
+              五年級國小社會科互動測驗
+            </h1>
+            <p class="text-emerald-100 text-base sm:text-xl max-w-2xl mx-auto leading-relaxed">
+              支援大螢幕逐題投影、QR Code 掃碼直接作答、免登入即開即用，以及一鍵揭曉答案與教學解析
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full">
+            <div class="bg-[#245945] border-2 border-emerald-300/40 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-yellow-400 text-emerald-950 flex items-center justify-center text-2xl font-black mb-4 shadow">
+                  🖥️
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">教師端（大螢幕投影）</h2>
+                <p class="text-emerald-100 text-sm sm:text-base leading-relaxed mb-6">
+                  產生 4 位數房間代碼與 QR Code，小朋友掃碼免登入直接進考卷作答，由老師控制切換題目與揭曉答案。
+                </p>
+              </div>
+              <div class="space-y-3">
+                <button id="btn-start-online" type="button"
+                  class="w-full py-4 px-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-lg sm:text-xl shadow-lg cursor-pointer transition-all">
+                  🚀 建立教室（顯示 QR Code）
+                </button>
+                <button id="btn-start-offline" type="button"
+                  class="w-full py-3.5 px-5 rounded-2xl bg-[#163A2C] hover:bg-[#1E4D3B] text-white font-bold text-base border-2 border-emerald-400/40 cursor-pointer transition-all">
+                  📺 直接進入大螢幕出題畫面
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-[#245945] border-2 border-sky-400/50 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-sky-400 text-slate-950 flex items-center justify-center text-2xl font-black mb-4 shadow">
+                  📱
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">學生端（免登入直接作答）</h2>
+                <p class="text-emerald-100 text-sm sm:text-base leading-relaxed mb-4">
+                  掃碼後免填座號姓名，直接進入測驗作答！也可以點下方按鈕或輸入房間代碼直接開始。
+                </p>
+
+                <div>
+                  <label class="block text-xs font-bold text-yellow-300 mb-1">教室房間代碼（選填，4 位數字）</label>
+                  <input id="input-pin" type="tel" maxlength="4" value="${state.roomPin}" placeholder="留空或輸入例如：5824"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 text-white text-lg font-black tracking-widest" />
+                </div>
+              </div>
+
+              <button id="btn-student-direct" type="button"
+                class="w-full mt-5 py-4 px-5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-lg sm:text-xl shadow-lg cursor-pointer transition-all">
+                ✏️ 免登入直接開始作答
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindLandingEvents() {
+      document.getElementById("btn-start-online")?.addEventListener("click", () => startTeacherScreen(true));
+      document.getElementById("btn-start-offline")?.addEventListener("click", () => startTeacherScreen(false));
+      document.getElementById("btn-student-direct")?.addEventListener("click", () => {
+        const pinVal = document.getElementById("input-pin")?.value || state.roomPin;
+        enterStudentDirectNow(pinVal);
+      });
+    }
+
+    function renderTeacherScreen() {
+      const studentList = getSortedStudents(state.students);
+      if (state.finished) {
+        return renderTeacherSummary(studentList);
+      }
+
+      const q = QUESTIONS[state.currentIndex];
+      const answeredCount = studentList.filter((s) => s.answers && s.answers[q.id] !== undefined).length;
+      const totalOnline = studentList.length;
+      const progressPct = totalOnline > 0 ? Math.round((answeredCount / totalOnline) * 100) : 0;
+      const sections = ["ALL", ...new Set(QUESTIONS.map((item) => item.section))];
+      const joinUrl = getStudentJoinUrl(state.roomPin);
+
+      const optionCounts = {};
+      if (Array.isArray(q.options)) {
+        q.options.forEach((opt) => {
+          optionCounts[opt] = 0;
+        });
+      }
+      let correctStudents = 0;
+      studentList.forEach((s) => {
+        const ansObj = s.answers ? s.answers[q.id] : undefined;
+        if (!ansObj) return;
+        if (ansObj.correct) correctStudents++;
+        if (Array.isArray(ansObj.value)) {
+          ansObj.value.forEach((v) => {
+            if (optionCounts[v] !== undefined) optionCounts[v]++;
+          });
+        } else if (optionCounts[ansObj.value] !== undefined) {
+          optionCounts[ansObj.value]++;
+        }
+      });
+
+      return `
+        <div class="flex-1 flex flex-col max-w-6xl mx-auto w-full p-3 sm:p-5 gap-4">
+          <header class="bg-[#163A2C] border-2 border-emerald-400/30 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3 flex-wrap">
+              <button id="btn-back-home" type="button" class="px-3 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 text-sm font-bold border border-emerald-400/30 cursor-pointer">
+                ← 回首頁
+              </button>
+              <div class="flex items-center gap-2 bg-[#245945] px-3.5 py-1.5 rounded-xl border border-yellow-400/60">
+                <span class="text-xs sm:text-sm text-emerald-200 font-bold">房間代碼</span>
+                <span class="text-xl sm:text-2xl font-black text-yellow-300 tracking-wider">${state.roomPin}</span>
+                <button id="btn-copy-pin" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-yellow-400 text-emerald-950 text-xs font-black cursor-pointer">
+                  複製資訊
+                </button>
+              </div>
+              <button id="btn-open-qr" type="button" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-sm font-black shadow cursor-pointer flex items-center gap-1.5">
+                <span>🔍 放大 QR Code</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <button id="btn-open-students" type="button" class="px-4 py-2 rounded-xl bg-[#245945] hover:bg-[#2C6B53] border-2 border-emerald-300/40 text-white font-black text-sm sm:text-base cursor-pointer">
+                👥 已加入：${totalOnline} 台
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-[#143528] border border-yellow-400/40 text-yellow-300 font-black text-sm sm:text-base">
+                📝 本題已答：${answeredCount} / ${totalOnline} 台
+              </div>
+            </div>
+          </header>
+
+          <div class="bg-[#163A2C]/90 border border-emerald-400/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label for="select-section-filter" class="text-sm font-bold text-emerald-200">大題：</label>
+              <select id="select-section-filter" class="px-3 py-1.5 rounded-xl bg-[#245945] border border-emerald-400/40 text-white text-sm font-bold">
+                ${sections.map((sec) => `
+                  <option value="${sec}" ${state.sectionFilter === sec ? "selected" : ""}>
+                    ${sec === "ALL" ? "全部大題（共 50 題）" : sec}
+                  </option>
+                `).join("")}
+              </select>
+
+              <label for="select-question-jump" class="text-sm font-bold text-emerald-200 ml-2">跳題：</label>
+              <select id="select-question-jump" class="px-3 py-1.5 rounded-xl bg-[#245945] border border-emerald-400/40 text-white text-sm font-bold max-w-[240px]">
+                ${QUESTIONS.map((item, idx) => `
+                  <option value="${idx}" ${state.currentIndex === idx ? "selected" : ""}>
+                    第 ${idx + 1} 題（${item.section}）
+                  </option>
+                `).join("")}
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 min-w-[180px] flex-1 sm:flex-initial">
+              <div class="flex-1 h-3 bg-[#143528] rounded-full overflow-hidden border border-emerald-400/30">
+                <div class="h-full bg-yellow-400 transition-all duration-300" style="width: ${progressPct}%"></div>
+              </div>
+              <span class="text-xs font-black text-yellow-300">${progressPct}%</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+            <div class="lg:col-span-9 bg-[#245945] border-2 border-emerald-300/40 rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="px-4 py-1 rounded-xl bg-yellow-400 text-emerald-950 font-black text-base sm:text-lg">${q.section}</span>
+                  <span class="text-lg sm:text-xl font-black text-emerald-100">第 ${state.currentIndex + 1} / ${QUESTIONS.length} 題</span>
+                </div>
+
+                <div class="text-2xl sm:text-3xl font-bold text-white leading-relaxed whitespace-pre-line mb-6">
+                  ${q.prompt}
+                </div>
+
+                ${q.hasMap ? `<div class="mb-6">${document.getElementById("taiwan-map-template").innerHTML}</div>` : ""}
+
+                ${Array.isArray(q.options) ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    ${q.options.map((opt) => {
+                      const isCorrect = Array.isArray(q.answer) ? q.answer.includes(opt) : q.answer === opt;
+                      const cnt = optionCounts[opt] || 0;
+                      let cardCls = "bg-[#163A2C] border-emerald-400/30 text-white";
+                      if (state.revealed && isCorrect) {
+                        cardCls = "bg-emerald-700 border-yellow-400 text-white ring-4 ring-yellow-400/30";
+                      }
+                      return `
+                        <div class="p-4 rounded-2xl border-2 flex items-center justify-between gap-3 ${cardCls}">
+                          <span class="text-lg sm:text-xl font-bold">${opt}</span>
+                          <div class="flex items-center gap-2 shrink-0">
+                            ${totalOnline > 0 ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#143528] text-sky-300 text-sm font-black">${cnt}台</span>` : ""}
+                            ${state.revealed && isCorrect ? `<span class="text-2xl">✅</span>` : ""}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : `
+                  <div class="p-4 rounded-2xl bg-[#163A2C] border-2 border-dashed border-emerald-400/40 text-emerald-200 text-lg">
+                    ✏️ 學生於平板輸入作答（目前已送出 ${answeredCount} 台）
+                  </div>
+                `}
+              </div>
+
+              ${state.revealed ? `
+                <div class="mt-6 p-5 rounded-2xl bg-[#143528] border-2 border-yellow-400 animate-pop">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="text-xl sm:text-2xl font-black text-yellow-300">
+                      ✅ 正確答案：${formatAnswerDisplay(q, q.answer)}
+                    </div>
+                    ${totalOnline > 0 ? `
+                      <div class="text-base font-black text-sky-300">
+                        本題答對：${correctStudents} / ${answeredCount} 台
+                      </div>
+                    ` : ""}
+                  </div>
+                  <div class="text-base sm:text-lg text-emerald-100 leading-relaxed">
+                    💡 教學解析：${q.explanation}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+
+            <aside class="lg:col-span-3 bg-[#163A2C] border-2 border-emerald-400/30 rounded-3xl p-4 flex flex-col items-center justify-between text-center shadow-xl">
+              <div class="w-full">
+                <div class="text-sm font-black text-yellow-300 mb-2">📱 掃碼免登入直接作答</div>
+                <div id="sidebar-qr-box" class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md flex items-center justify-center"></div>
+                <div class="mt-2.5 text-xs text-emerald-200 break-all bg-[#143528] p-2 rounded-xl border border-emerald-400/20">
+                  ${joinUrl || "⚠️ 請點下方設定公開掃碼網址"}
+                </div>
+              </div>
+
+              <div class="w-full space-y-2 mt-4">
+                <button id="btn-open-qr-text" type="button" class="w-full py-2.5 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-sm cursor-pointer">
+                  🔍 放大 / 設定掃碼網址
+                </button>
+                <div class="text-xs text-emerald-300">
+                  已加入平板（${totalOnline}）：<br/>
+                  <span class="text-white font-bold">
+                    ${studentList.length === 0 ? "尚無平板加入" : studentList.map((s) => `${s.name}#${s.seat}`).join("、")}
+                  </span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <footer class="bg-[#163A2C] border-2 border-emerald-400/30 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <button id="btn-prev-q" type="button" ${state.currentIndex === 0 ? "disabled" : ""}
+              class="px-5 py-3 rounded-xl bg-[#245945] hover:bg-[#2C6B53] disabled:opacity-40 text-white font-black text-base sm:text-lg border border-emerald-400/40 cursor-pointer">
+              ← 上一題
+            </button>
+
+            <div class="flex items-center gap-3 flex-wrap justify-center">
+              ${!state.revealed ? `
+                <button id="btn-reveal" type="button" class="px-7 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-lg sm:text-xl shadow-lg cursor-pointer">
+                  ✨ 揭曉正確答案
+                </button>
+              ` : `
+                <button id="btn-hide-answer" type="button" class="px-5 py-3.5 rounded-2xl bg-[#245945] hover:bg-[#2C6B53] text-yellow-300 font-black text-base sm:text-lg border border-yellow-400/50 cursor-pointer">
+                  🙈 隱藏答案
+                </button>
+              `}
+
+              ${state.currentIndex < QUESTIONS.length - 1 ? `
+                <button id="btn-next-q" type="button" class="px-6 py-3.5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-lg sm:text-xl shadow-lg cursor-pointer">
+                  下一題 →
+                </button>
+              ` : `
+                <button id="btn-finish-quiz" type="button" class="px-6 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-lg sm:text-xl shadow-lg cursor-pointer">
+                  🏆 查看全班總結
+                </button>
+              `}
+            </div>
+
+            <button id="btn-finish-quiz" type="button" class="px-4 py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-200 font-bold text-sm border border-emerald-400/30 cursor-pointer">
+              結束並看總結
+            </button>
+          </footer>
+
+          ${renderTeacherModals(studentList, q, joinUrl)}
+        </div>
+      `;
+    }
+
+    function renderTeacherModals(studentList, currentQ, joinUrl) {
+      let html = "";
+
+      if (state.showQrModal) {
+        const isRestricted = !joinUrl;
+        html += `
+          <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-5 sm:p-7 max-w-xl w-full text-center shadow-2xl animate-pop my-auto">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-yellow-400 text-emerald-950 font-black text-sm">
+                  教室代碼：${state.roomPin}（掃碼免登入）
+                </span>
+                <button id="btn-close-qr-modal" type="button" class="px-3 py-1 rounded-xl bg-[#245945] text-white font-bold text-sm cursor-pointer">
+                  ✕ 關閉
+                </button>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white mb-1">請小朋友用平板掃碼加入</h3>
+              <p class="text-emerald-200 text-sm mb-4">掃碼點開網址後，免登入直接進入測驗作答！</p>
+
+              <div id="modal-qr-box" class="w-52 h-52 mx-auto bg-white p-3 rounded-2xl shadow-xl flex items-center justify-center mb-4"></div>
+
+              <div class="text-left bg-[#143528] p-4 rounded-2xl border ${isRestricted ? "border-yellow-400" : "border-emerald-400/30"} mb-4 space-y-2">
+                <div class="text-xs sm:text-sm font-black text-yellow-300">
+                  ${isRestricted
+                    ? "⚠️ 請貼上免登入可公開開啟的網址，iPad 掃碼才能直接開："
+                    : "✅ 已取得可掃描網址！iPad 掃碼後會直接進入作答畫面（免登入）："}
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <input id="input-custom-url" type="url" value="${state.customBaseUrl}" placeholder="貼上公開的網頁網址（例如 GitHub Pages 網址）"
+                    class="flex-1 px-3 py-2 rounded-xl bg-[#1E4D3B] border border-emerald-400/50 text-white text-xs sm:text-sm" />
+                  <button id="btn-apply-custom-url" type="button" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm cursor-pointer shrink-0">
+                    更新條碼
+                  </button>
+                </div>
+                ${joinUrl ? `<div class="text-[11px] text-emerald-300 break-all pt-1">目前 QR Code 網址：${joinUrl}</div>` : ""}
+              </div>
+
+              <div class="flex gap-3">
+                <button id="btn-modal-copy-url" type="button" class="flex-1 py-3 rounded-xl bg-[#245945] hover:bg-[#2C6B53] text-white font-bold text-base border border-emerald-400/40 cursor-pointer">
+                  📋 複製代碼與網址
+                </button>
+                <button id="btn-start-after-qr" type="button" class="flex-1 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-base cursor-pointer">
+                  開始出題 →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.showStudentModal) {
+        html += `
+          <div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#163A2C] border-2 border-emerald-300/50 rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-black text-yellow-300">👥 已加入平板（${studentList.length} 台）</h3>
+                <button id="btn-close-students" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#245945] text-white font-bold text-sm cursor-pointer">
+                  ✕ 關閉
+                </button>
+              </div>
+              <div class="overflow-y-auto space-y-2.5 pr-1">
+                ${studentList.length === 0 ? `
+                  <div class="text-center py-10 text-emerald-200 text-lg">目前還沒有平板加入，請讓小朋友掃描 QR Code 或點選免登入直接作答。</div>
+                ` : studentList.map((s) => {
+                  const ans = s.answers ? s.answers[currentQ.id] : undefined;
+                  const score = computeStudentScore(s);
+                  return `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#245945] border border-emerald-400/30">
+                      <div>
+                        <span class="font-black text-lg text-white">${s.name} #${s.seat}</span>
+                        <span class="ml-2 text-xs text-emerald-200">（累計答對 ${score.correctCount} 題・${score.points}分）</span>
+                      </div>
+                      <span class="px-3 py-1 rounded-xl text-sm font-black ${
+                        ans ? "bg-emerald-700 text-yellow-300" : "bg-[#143528] text-emerald-300"
+                      }">
+                        ${ans ? "✅ 本題已作答" : "⏳ 作答中"}
+                      </span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function render() {
+      const appEl = document.getElementById("app");
+      if (!appEl) return;
+
+      if (state.role === "landing") {
+        appEl.innerHTML = renderLandingScreen();
+        bindLandingEvents();
+      } else if (state.role === "teacher") {
+        appEl.innerHTML = renderTeacherScreen();
+        bindTeacherEvents();
+        if (!state.finished) {
+          const joinUrl = getStudentJoinUrl(state.roomPin);
+          renderQrToElement("sidebar-qr-box", joinUrl, 140);
+          if (state.showQrModal) {
+            renderQrToElement("modal-qr-box", joinUrl, 220);
+          }
+        }
+      } else if (state.role === "student") {
+        appEl.innerHTML = renderStudentScreen();
+        bindStudentEvents();
+      }
+    }
+
+    function renderTeacherSummary(studentList) {
+      const ranked = [...studentList]
+        .map((s) => ({ ...s, ...computeStudentScore(s) }))
+        .sort((a, b) => b.correctCount - a.correctCount || String(a.seat).localeCompare(String(b.seat)));
+
+      return `
+        <div class="flex-1 flex flex-col max-w-5xl mx-auto w-full p-4 sm:p-8 justify-between gap-6">
+          <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-6 sm:p-8 text-center shadow-2xl animate-pop">
+            <div class="text-5xl mb-3">🏆</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-yellow-300 mb-2">五年級社會科互動測驗・作答總結</h2>
+            <p class="text-emerald-100 text-lg">共 ${ranked.length} 台平板參與作答</p>
+
+            ${ranked.length === 0 ? `
+              <div class="py-10 text-emerald-200 text-xl">目前尚無平板作答紀錄。</div>
+            ` : `
+              <div class="mt-6 space-y-3 max-w-2xl mx-auto text-left">
+                ${ranked.map((s, idx) => {
+                  const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+                  return `
+                    <div class="flex items-center justify-between px-5 py-4 rounded-2xl bg-[#245945] border-2 ${idx < 3 ? "border-yellow-400" : "border-emerald-400/30"}">
+                      <div class="flex items-center gap-3">
+                        <span class="text-2xl font-black w-10 text-center">${medal}</span>
+                        <div>
+                          <div class="text-xl font-black text-white">${s.name} #${s.seat}</div>
+                          <div class="text-sm text-emerald-200">共作答 ${s.answeredCount} 題</div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-2xl font-black text-yellow-300">答對 ${s.correctCount} 題</div>
+                        <div class="text-sm text-sky-300 font-bold">得分 ${s.points} 分</div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+
+          <div class="flex justify-center gap-4">
+            <button id="btn-resume-quiz" class="px-8 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-xl shadow-lg cursor-pointer">
+              ← 回到題目繼續講解
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindTeacherEvents() {
+      document.getElementById("btn-back-home")?.addEventListener("click", () => {
+        state.role = "landing";
+        state.finished = false;
+        state.showQrModal = false;
+        render();
+      });
+      document.getElementById("btn-copy-pin")?.addEventListener("click", copyJoinInfo);
+      document.getElementById("btn-open-qr")?.addEventListener("click", () => {
+        state.showQrModal = true;
+        render();
+      });
+      document.getElementById("btn-open-qr-text")?.addEventListener("click", () => {
+        state.showQrModal = true;
+        render();
+      });
+      document.getElementById("btn-close-qr-modal")?.addEventListener("click", () => {
+        state.showQrModal = false;
+        render();
+      });
+      document.getElementById("btn-start-after-qr")?.addEventListener("click", () => {
+        state.showQrModal = false;
+        render();
+      });
+      document.getElementById("btn-apply-custom-url")?.addEventListener("click", () => {
+        const val = document.getElementById("input-custom-url")?.value || "";
+        state.customBaseUrl = val.trim();
+        render();
+        showToast("已更新 QR Code 網址！", "success");
+      });
+      document.getElementById("btn-modal-copy-url")?.addEventListener("click", copyJoinInfo);
+      document.getElementById("btn-open-students")?.addEventListener("click", () => {
+        state.showStudentModal = true;
+        render();
+      });
+      document.getElementById("btn-close-students")?.addEventListener("click", () => {
+        state.showStudentModal = false;
+        render();
+      });
+
+      document.getElementById("select-section-filter")?.addEventListener("change", (e) => {
+        state.sectionFilter = e.target.value;
+        const firstMatch =
+          state.sectionFilter === "ALL"
+            ? 0
+            : QUESTIONS.findIndex((item) => item.section === state.sectionFilter);
+        if (firstMatch >= 0) {
+          teacherUpdateRoom({ currentIndex: firstMatch, revealed: false, finished: false });
+        } else {
+          render();
+        }
+      });
+
+      document.getElementById("select-question-jump")?.addEventListener("change", (e) => {
+        const idx = parseInt(e.target.value, 10);
+        if (!isNaN(idx)) {
+          teacherUpdateRoom({ currentIndex: idx, revealed: false, finished: false });
+        }
+      });
+
+      document.getElementById("btn-prev-q")?.addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          teacherUpdateRoom({ currentIndex: state.currentIndex - 1, revealed: false });
+        }
+      });
+
+      document.getElementById("btn-next-q")?.addEventListener("click", () => {
+        if (state.currentIndex < QUESTIONS.length - 1) {
+          teacherUpdateRoom({ currentIndex: state.currentIndex + 1, revealed: false });
+        }
+      });
+
+      document.getElementById("btn-reveal")?.addEventListener("click", () => {
+        teacherUpdateRoom({ revealed: true });
+      });
+
+      document.getElementById("btn-hide-answer")?.addEventListener("click", () => {
+        teacherUpdateRoom({ revealed: false });
+      });
+
+      document.getElementById("btn-finish-quiz")?.addEventListener("click", () => {
+        teacherUpdateRoom({ finished: true });
+      });
+
+      document.getElementById("btn-resume-quiz")?.addEventListener("click", () => {
+        teacherUpdateRoom({ finished: false });
+      });
+    }
+
+    function renderStudentScreen() {
+      const q = QUESTIONS[state.currentIndex];
+      const myRecord = state.students[state.studentId] || { seat: state.studentSeat, name: state.studentName, answers: {} };
+      const myAnsObj = myRecord.answers ? myRecord.answers[q.id] : undefined;
+      const hasSubmitted = myAnsObj !== undefined;
+      const myScore = computeStudentScore(myRecord);
+      const onlineStudents = getSortedStudents(state.students);
+
+      if (state.finished) {
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-5 max-w-xl mx-auto w-full text-center">
+            <div class="bg-[#163A2C] border-2 border-yellow-400 rounded-3xl p-8 w-full shadow-2xl animate-pop">
+              <div class="text-6xl mb-4">🎉</div>
+              <h2 class="text-3xl font-black text-yellow-300 mb-2">測驗結束囉！</h2>
+              <p class="text-xl font-bold text-white mb-6">平板 #${state.studentSeat}</p>
+              <div class="bg-[#245945] rounded-2xl p-5 border border-emerald-400/40 mb-6">
+                <div class="text-emerald-200 text-base mb-1">作答表現</div>
+                <div class="text-4xl font-black text-yellow-300">答對 ${myScore.correctCount} 題</div>
+                <div class="text-lg text-sky-300 font-bold mt-1">共作答 ${myScore.answeredCount} 題・得分 ${myScore.points} 分</div>
+              </div>
+              <p class="text-emerald-100 text-base">請看教室大螢幕，聽老師進行重點總結喔！</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col max-w-3xl mx-auto w-full p-3 sm:p-5 gap-4">
+          <header class="bg-[#163A2C] border-2 border-emerald-400/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-md">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-black text-base">
+                免登入作答 #${state.studentSeat}
+              </span>
+              <span class="text-emerald-200 text-sm font-bold hidden sm:inline">房間 #${state.roomPin}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-yellow-300 font-black text-base">答對：${myScore.correctCount} 題</span>
+              <button id="btn-student-leave" class="px-3 py-1.5 rounded-xl bg-emerald-900 text-emerald-200 text-xs font-bold border border-emerald-400/30 cursor-pointer">
+                回首頁
+              </button>
+            </div>
+          </header>
+
+          <div class="bg-[#163A2C]/90 border border-emerald-400/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2">
+            <span class="text-xs sm:text-sm font-black text-yellow-300">
+              👥 目前已連線（${Math.max(1, onlineStudents.length)} 台）：
+            </span>
+            ${onlineStudents.length === 0 ? `
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#245945] text-white text-xs font-bold">
+                平板#${state.studentSeat}（已連線）
+              </span>
+            ` : onlineStudents.map((s) => `
+              <span class="px-2.5 py-0.5 rounded-lg ${s.id === state.studentId ? "bg-sky-500 text-slate-950" : "bg-[#245945] text-emerald-100"} text-xs font-black">
+                ${s.name || `平板#${s.seat}`}${s.id === state.studentId ? "（我）" : ""}
+              </span>
+            `).join("")}
+          </div>
+
+          <div class="bg-[#245945] border-2 border-emerald-300/40 rounded-3xl p-5 sm:p-6 shadow-xl flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-xl bg-yellow-400 text-emerald-950 font-black text-sm sm:text-base">${q.section}</span>
+                <span class="text-base sm:text-lg font-black text-emerald-100">第 ${state.currentIndex + 1} / ${QUESTIONS.length} 題</span>
+              </div>
+
+              <div class="text-xl sm:text-2xl font-bold text-white leading-relaxed whitespace-pre-line mb-5">
+                ${q.prompt}
+              </div>
+
+              ${q.hasMap ? `<div class="mb-5">${document.getElementById("taiwan-map-template").innerHTML}</div>` : ""}
+
+              ${renderStudentAnswerArea(q, myAnsObj, hasSubmitted)}
+            </div>
+
+            ${state.revealed ? `
+              <div class="mt-6 p-4 sm:p-5 rounded-2xl border-2 animate-pop ${
+                hasSubmitted && myAnsObj.correct
+                  ? "bg-emerald-900/90 border-yellow-400"
+                  : "bg-[#143528] border-rose-400"
+              }">
+                <div class="text-xl sm:text-2xl font-black mb-2 ${hasSubmitted && myAnsObj.correct ? "text-yellow-300" : "text-rose-300"}">
+                  ${!hasSubmitted ? "⏰ 本題未作答" : myAnsObj.correct ? "🎉 太棒了！答對囉！" : "💪 差一點點，繼續加油！"}
+                </div>
+                <div class="text-base sm:text-lg font-bold text-white mb-2">
+                  ✅ 正確答案：<span class="text-yellow-300">${formatAnswerDisplay(q, q.answer)}</span>
+                </div>
+                <div class="text-sm sm:text-base text-emerald-100 leading-relaxed">
+                  💡 ${q.explanation}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentAnswerArea(q, myAnsObj, hasSubmitted) {
+      if (q.type === "tf" || q.type === "single") {
+        return `
+          <div class="grid grid-cols-1 gap-3">
+            ${q.options.map((opt) => {
+              const isSelected = hasSubmitted && myAnsObj.value === opt;
+              const isCorrectOpt = q.answer === opt;
+
+              let btnStyle = "bg-[#163A2C] hover:bg-[#1C4736] border-emerald-400/40 text-white";
+              if (state.revealed) {
+                if (isCorrectOpt) {
+                  btnStyle = "bg-emerald-700 border-yellow-400 text-white ring-4 ring-yellow-400/30";
+                } else if (isSelected) {
+                  btnStyle = "bg-rose-900/80 border-rose-400 text-rose-100";
+                } else {
+                  btnStyle = "bg-[#143528]/60 border-emerald-400/20 text-emerald-300/60";
+                }
+              } else if (isSelected) {
+                btnStyle = "bg-sky-500 border-white text-slate-950 font-black ring-4 ring-sky-300/40";
+              }
+
+              return `
+                <button type="button" data-single-opt="${opt.replace(/"/g, "&quot;")}" ${state.revealed ? "disabled" : ""}
+                  class="student-single-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 text-lg sm:text-xl font-bold transition-all active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3 ${btnStyle}">
+                  <span>${opt}</span>
+                  ${isSelected && !state.revealed ? `<span class="text-sm px-2.5 py-1 rounded-lg bg-slate-950 text-sky-300 shrink-0">已選擇</span>` : ""}
+                  ${state.revealed && isCorrectOpt ? `<span class="text-2xl shrink-0">✅</span>` : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${hasSubmitted && !state.revealed ? `
+            <p class="text-center text-sky-300 font-bold text-sm sm:text-base mt-4">
+              ✅ 已送出選擇！在老師揭曉答案前，還可以點選其他選項修改喔。
+            </p>
+          ` : ""}
+        `;
+      }
+
+      if (q.type === "multi") {
+        const currentSelected = hasSubmitted && state.draftMulti.length === 0 ? myAnsObj.value : state.draftMulti;
+        return `
+          <div class="space-y-3">
+            <div class="text-sm font-bold text-yellow-300">📌 本題為複選題，可點選多個選項後按「確認送出」：</div>
+            ${q.options.map((opt) => {
+              const checked = currentSelected.includes(opt);
+              const isCorrectOpt = q.answer.includes(opt);
+              let style = checked
+                ? "bg-sky-500 border-white text-slate-950 font-black"
+                : "bg-[#163A2C] border-emerald-400/40 text-white";
+              if (state.revealed) {
+                style = isCorrectOpt
+                  ? "bg-emerald-700 border-yellow-400 text-white"
+                  : checked
+                  ? "bg-rose-900/80 border-rose-400 text-rose-100"
+                  : "bg-[#143528]/60 border-emerald-400/20 text-emerald-300/60";
+              }
+              return `
+                <button type="button" data-multi-opt="${opt.replace(/"/g, "&quot;")}" ${state.revealed ? "disabled" : ""}
+                  class="student-multi-btn w-full text-left p-4 rounded-2xl border-2 text-lg font-bold transition-all cursor-pointer flex items-center justify-between gap-3 ${style}">
+                  <span>${checked ? "☑️" : "⬜"} ${opt}</span>
+                  ${state.revealed && isCorrectOpt ? `<span>✅</span>` : ""}
+                </button>
+              `;
+            }).join("")}
+
+            ${!state.revealed ? `
+              <button id="btn-submit-multi"
+                class="w-full mt-3 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-xl shadow-lg cursor-pointer">
+                ${hasSubmitted ? "🔄 更新並送出複選答案" : "📤 確認送出複選答案"}
+              </button>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      if (q.type === "order") {
+        const currentOrder = hasSubmitted && state.draftOrder.length === 0 ? myAnsObj.value : state.draftOrder;
+        return `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-[#143528] border-2 border-sky-400/50">
+              <div class="text-sm font-bold text-sky-300 mb-2">排列順序（由早到晚／由先到後）：</div>
+              <div class="min-h-[48px] flex flex-wrap items-center gap-2">
+                ${currentOrder.length === 0 ? `<span class="text-emerald-400 text-base">請依序點選下方的項目卡片...</span>` : ""}
+                ${currentOrder.map((item, idx) => `
+                  <span class="px-3.5 py-2 rounded-xl bg-yellow-400 text-emerald-950 font-black text-base">
+                    ${idx + 1}. ${item}
+                  </span>
+                `).join("")}
+              </div>
+            </div>
+
+            ${!state.revealed ? `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${q.options.map((opt) => {
+                  const used = currentOrder.includes(opt);
+                  return `
+                    <button type="button" data-order-opt="${opt.replace(/"/g, "&quot;")}" ${used ? "disabled" : ""}
+                      class="student-order-btn p-4 rounded-2xl border-2 font-bold text-lg transition-all cursor-pointer ${
+                        used
+                          ? "bg-[#143528] border-emerald-400/20 text-emerald-500 opacity-50"
+                          : "bg-[#163A2C] hover:bg-[#1C4736] border-emerald-400/50 text-white"
+                      }">
+                      ${opt}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="flex gap-3">
+                <button id="btn-reset-order" class="px-5 py-3.5 rounded-2xl bg-emerald-900 text-emerald-100 font-bold border border-emerald-400/30 cursor-pointer">
+                  ↺ 重新排列
+                </button>
+                <button id="btn-submit-order" ${currentOrder.length !== q.options.length ? "disabled" : ""}
+                  class="flex-1 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 disabled:opacity-40 text-emerald-950 font-black text-xl shadow-lg cursor-pointer">
+                  📤 送出順序答案
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      if (q.type === "text") {
+        const textVal = state.draftText || (hasSubmitted ? myAnsObj.value : "");
+        return `
+          <div class="space-y-4">
+            <textarea id="student-text-input" rows="3" ${state.revealed ? "disabled" : ""} placeholder="${q.placeholder || "請在這裡輸入答案..."}"
+              class="w-full p-4 rounded-2xl bg-[#143528] border-2 border-emerald-400/50 focus:border-yellow-400 focus:outline-none text-white text-xl font-bold placeholder:text-emerald-500">${textVal}</textarea>
+
+            ${!state.revealed ? `
+              <button id="btn-submit-text"
+                class="w-full py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-xl shadow-lg cursor-pointer">
+                ${hasSubmitted ? "🔄 更新並送出答案" : "📤 送出答案"}
+              </button>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function bindStudentEvents() {
+      const q = QUESTIONS[state.currentIndex];
+      const myRecord = state.students[state.studentId] || { answers: {} };
+      const myAnsObj = myRecord.answers ? myRecord.answers[q.id] : undefined;
+
+      document.getElementById("btn-student-leave")?.addEventListener("click", () => {
+        state.role = "landing";
+        state.finished = false;
+        render();
+      });
+
+      document.querySelectorAll(".student-single-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-single-opt");
+          submitStudentAnswer(val);
+        });
+      });
+
+      document.querySelectorAll(".student-multi-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-multi-opt");
+          if (state.draftMulti.length === 0 && myAnsObj && Array.isArray(myAnsObj.value)) {
+            state.draftMulti = [...myAnsObj.value];
+          }
+          if (state.draftMulti.includes(val)) {
+            state.draftMulti = state.draftMulti.filter((item) => item !== val);
+          } else {
+            state.draftMulti.push(val);
+          }
+          render();
+        });
+      });
+
+      document.getElementById("btn-submit-multi")?.addEventListener("click", () => {
+        if (state.draftMulti.length === 0) {
+          showToast("請至少勾選一個選項再送出喔！", "error");
+          return;
+        }
+        submitStudentAnswer([...state.draftMulti]);
+      });
+
+      document.querySelectorAll(".student-order-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-order-opt");
+          if (!state.draftOrder.includes(val)) {
+            state.draftOrder.push(val);
+            render();
+          }
+        });
+      });
+
+      document.getElementById("btn-reset-order")?.addEventListener("click", () => {
+        state.draftOrder = [];
+        render();
+      });
+
+      document.getElementById("btn-submit-order")?.addEventListener("click", () => {
+        if (state.draftOrder.length === q.options.length) {
+          submitStudentAnswer([...state.draftOrder]);
+        }
+      });
+
+      document.getElementById("student-text-input")?.addEventListener("input", (e) => {
+        state.draftText = e.target.value;
+      });
+
+      document.getElementById("btn-submit-text")?.addEventListener("click", () => {
+        const inputEl = document.getElementById("student-text-input");
+        const val = (inputEl ? inputEl.value : state.draftText).trim();
+        if (!val) {
+          showToast("請先輸入答案內容再送出喔！", "error");
+          return;
+        }
+        state.draftText = val;
+        submitStudentAnswer(val);
+      });
+    }
+
+    if (!checkAutoStudentEntryImmediate()) {
+      render();
+    }
+  </script>
+</body>
+</html>
