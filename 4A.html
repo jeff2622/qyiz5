@@ -1,0 +1,3350 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四年級社會科互動測驗系統｜護眼綠底大螢幕版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-board: #1E4D3B;
+      --bg-board-dark: #163A2C;
+      --bg-card: #245945;
+      --bg-card-hover: #2C6B53;
+      --accent-gold: #FACC15;
+      --accent-sky: #38BDF8;
+    }
+    * {
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg-board);
+      color: #FFFFFF;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #163A2C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3B7A62;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4E967A;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes podiumBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.03); }
+    }
+    .animate-podium {
+      animation: podiumBounce 0.9s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yellow-400 selection:text-emerald-950">
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- 附圖模板區：還原四年級社會試卷各類插圖與圖表 -->
+  <template id="img-lantern-reunion">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：甲圖與乙圖】</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+        <div class="bg-[#0F2D22] border border-emerald-400/30 rounded-xl p-2.5 flex flex-col items-center">
+          <div class="text-xs font-black text-sky-300 mb-1">甲圖（夜晚高空綻放光芒）</div>
+          <svg viewBox="0 0 200 130" class="w-full max-w-[180px] h-auto">
+            <rect width="200" height="130" rx="10" fill="#0B1E2D" />
+            <circle cx="100" cy="48" r="6" fill="#FACC15" />
+            <g stroke="#FDE047" stroke-width="2" stroke-linecap="round">
+              <line x1="100" y1="48" x2="100" y2="14" /><line x1="100" y1="48" x2="100" y2="82" />
+              <line x1="100" y1="48" x2="66" y2="48" /><line x1="100" y1="48" x2="134" y2="48" />
+              <line x1="100" y1="48" x2="76" y2="24" /><line x1="100" y1="48" x2="124" y2="72" />
+              <line x1="100" y1="48" x2="124" y2="24" /><line x1="100" y1="48" x2="76" y2="72" />
+            </g>
+            <g fill="#FB7185">
+              <circle cx="100" cy="12" r="3" /><circle cx="136" cy="48" r="3" />
+              <circle cx="64" cy="48" r="3" /><circle cx="126" cy="22" r="3" />
+              <circle cx="74" cy="22" r="3" /><circle cx="126" cy="74" r="3" />
+            </g>
+            <path d="M10,120 Q55,95 100,115 Q145,95 190,120 L190,130 L10,130 Z" fill="#1E4D3B" />
+            <text x="100" y="102" fill="#FDE047" font-size="11" font-weight="bold" text-anchor="middle">夜空施放煙火</text>
+          </svg>
+        </div>
+        <div class="bg-[#0F2D22] border border-emerald-400/30 rounded-xl p-2.5 flex flex-col items-center">
+          <div class="text-xs font-black text-amber-300 mb-1">乙圖（高掛紅燈籠與長輩發紅包）</div>
+          <svg viewBox="0 0 200 130" class="w-full max-w-[180px] h-auto">
+            <rect width="200" height="130" rx="10" fill="#17382B" />
+            <line x1="20" y1="14" x2="180" y2="14" stroke="#FACC15" stroke-width="2" />
+            <ellipse cx="60" cy="26" rx="9" ry="11" fill="#EF4444" stroke="#FACC15" stroke-width="1.5" />
+            <ellipse cx="140" cy="26" rx="9" ry="11" fill="#EF4444" stroke="#FACC15" stroke-width="1.5" />
+            <circle cx="65" cy="64" r="13" fill="#FDE68A" />
+            <circle cx="135" cy="62" r="14" fill="#E5E7EB" />
+            <rect x="92" y="64" width="16" height="22" rx="3" fill="#DC2626" stroke="#FACC15" stroke-width="1.5" />
+            <text x="100" y="79" fill="#FACC15" font-size="10" font-weight="bold" text-anchor="middle">福</text>
+            <ellipse cx="100" cy="112" rx="68" ry="14" fill="#92400E" stroke="#FBBF24" stroke-width="1.5" />
+            <text x="100" y="116" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">全家人圍爐團圓</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="img-dehua-calendar">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2 text-center">【附圖：德華的 12 月行事曆】</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-center border-collapse text-xs sm:text-sm bg-[#0F2D22] rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-emerald-800 text-yellow-200">
+              <th class="border border-emerald-600/50 py-1.5">日</th>
+              <th class="border border-emerald-600/50 py-1.5">一</th>
+              <th class="border border-emerald-600/50 py-1.5">二</th>
+              <th class="border border-emerald-600/50 py-1.5">三</th>
+              <th class="border border-emerald-600/50 py-1.5">四</th>
+              <th class="border border-emerald-600/50 py-1.5">五</th>
+              <th class="border border-emerald-600/50 py-1.5">六</th>
+            </tr>
+          </thead>
+          <tbody class="text-emerald-50">
+            <tr>
+              <td class="border border-emerald-700/50 p-1"></td>
+              <td class="border border-emerald-700/50 p-1">1</td>
+              <td class="border border-emerald-700/50 p-1 bg-sky-900/40"><div class="font-bold">2</div><div class="text-[11px] text-sky-300">畫畫課</div></td>
+              <td class="border border-emerald-700/50 p-1">3</td>
+              <td class="border border-emerald-700/50 p-1">4</td>
+              <td class="border border-emerald-700/50 p-1">5</td>
+              <td class="border border-emerald-700/50 p-1">6</td>
+            </tr>
+            <tr>
+              <td class="border border-emerald-700/50 p-1"><div class="font-bold">7</div><div class="text-[11px] text-amber-300">逛夜市</div></td>
+              <td class="border border-emerald-700/50 p-1">8</td>
+              <td class="border border-emerald-700/50 p-1 bg-sky-900/40"><div class="font-bold">9</div><div class="text-[11px] text-sky-300">畫畫課</div></td>
+              <td class="border border-emerald-700/50 p-1"><div class="font-bold">10</div><div class="text-[11px] text-pink-300">我生日</div></td>
+              <td class="border border-emerald-700/50 p-1">11</td>
+              <td class="border border-emerald-700/50 p-1">12</td>
+              <td class="border border-emerald-700/50 p-1">13</td>
+            </tr>
+            <tr>
+              <td class="border border-emerald-700/50 p-1">14</td>
+              <td class="border border-emerald-700/50 p-1">15</td>
+              <td class="border border-emerald-700/50 p-1 bg-sky-900/40"><div class="font-bold">16</div><div class="text-[11px] text-sky-300">畫畫課</div></td>
+              <td class="border border-emerald-700/50 p-1">17</td>
+              <td class="border border-emerald-700/50 p-1">18</td>
+              <td class="border border-emerald-700/50 p-1 bg-yellow-900/40"><div class="font-bold text-yellow-300">19</div><div class="text-[11px] text-yellow-200 font-bold">戶外教育</div></td>
+              <td class="border border-emerald-700/50 p-1">20</td>
+            </tr>
+            <tr>
+              <td class="border border-emerald-700/50 p-1">21</td>
+              <td class="border border-emerald-700/50 p-1">22</td>
+              <td class="border border-emerald-700/50 p-1 bg-sky-900/40"><div class="font-bold">23</div><div class="text-[11px] text-sky-300">畫畫課</div></td>
+              <td class="border border-emerald-700/50 p-1">24</td>
+              <td class="border border-emerald-700/50 p-1">25</td>
+              <td class="border border-emerald-700/50 p-1">26</td>
+              <td class="border border-emerald-700/50 p-1 bg-emerald-800/60"><div class="font-bold text-emerald-200">27</div><div class="text-[11px] text-yellow-300 font-bold">回爺爺家</div></td>
+            </tr>
+            <tr>
+              <td class="border border-emerald-700/50 p-1">28</td>
+              <td class="border border-emerald-700/50 p-1">29</td>
+              <td class="border border-emerald-700/50 p-1 bg-sky-900/40"><div class="font-bold">30</div><div class="text-[11px] text-sky-300">畫畫課</div></td>
+              <td class="border border-emerald-700/50 p-1">31</td>
+              <td class="border border-emerald-700/50 p-1"></td>
+              <td class="border border-emerald-700/50 p-1"></td>
+              <td class="border border-emerald-700/50 p-1"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </template>
+
+  <template id="img-oct-calendar">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2 text-center">【附圖：10 月行事曆】</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-center border-collapse text-xs sm:text-sm bg-[#0F2D22] rounded-xl overflow-hidden max-w-md mx-auto">
+          <thead>
+            <tr class="bg-emerald-800 text-yellow-200">
+              <th class="border border-emerald-600/50 py-1.5">日</th>
+              <th class="border border-emerald-600/50 py-1.5">一</th>
+              <th class="border border-emerald-600/50 py-1.5">二</th>
+              <th class="border border-emerald-600/50 py-1.5">三</th>
+              <th class="border border-emerald-600/50 py-1.5">四</th>
+              <th class="border border-emerald-600/50 py-1.5">五</th>
+              <th class="border border-emerald-600/50 py-1.5">六</th>
+            </tr>
+          </thead>
+          <tbody class="text-emerald-50">
+            <tr>
+              <td class="border border-emerald-700/50 p-1.5"></td>
+              <td class="border border-emerald-700/50 p-1.5">1</td>
+              <td class="border border-emerald-700/50 p-1.5">2</td>
+              <td class="border border-emerald-700/50 p-1.5">3</td>
+              <td class="border border-emerald-700/50 p-1.5">4</td>
+              <td class="border border-emerald-700/50 p-1.5">5</td>
+              <td class="border border-emerald-700/50 p-1.5">6</td>
+            </tr>
+            <tr>
+              <td class="border border-emerald-700/50 p-1.5">7</td>
+              <td class="border border-emerald-700/50 p-1.5">8</td>
+              <td class="border border-emerald-700/50 p-1.5">9</td>
+              <td class="border border-emerald-700/50 p-1.5 bg-yellow-400/20 border-yellow-400">
+                <div class="font-bold">10</div>
+                <div class="text-yellow-300 font-black">甲</div>
+              </td>
+              <td class="border border-emerald-700/50 p-1.5">11</td>
+              <td class="border border-emerald-700/50 p-1.5">12</td>
+              <td class="border border-emerald-700/50 p-1.5">13</td>
+            </tr>
+            <tr>
+              <td class="border border-emerald-700/50 p-1.5">14</td>
+              <td class="border border-emerald-700/50 p-1.5">15</td>
+              <td class="border border-emerald-700/50 p-1.5">16</td>
+              <td class="border border-emerald-700/50 p-1.5">17</td>
+              <td class="border border-emerald-700/50 p-1.5">18</td>
+              <td class="border border-emerald-700/50 p-1.5">19</td>
+              <td class="border border-emerald-700/50 p-1.5">20</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </template>
+
+  <template id="img-farmer-almanac">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2 text-center">【附圖：傳統農民曆頁面示意】</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-[#0F2D22] p-3 rounded-xl border border-amber-300/30">
+        <div class="bg-emerald-900/70 p-2 rounded-lg border border-sky-400/40">
+          <div class="font-black text-sky-300 mb-1">甲、國曆與農曆</div>
+          <div class="text-emerald-100">國曆十二月大<br/>農曆十一月初七～十三</div>
+        </div>
+        <div class="bg-emerald-900/70 p-2 rounded-lg border border-amber-400/40">
+          <div class="font-black text-amber-300 mb-1">乙、節氣時刻</div>
+          <div class="text-emerald-100">大雪（十一月令）<br/>日出 6:26／日入 17:03</div>
+        </div>
+        <div class="bg-emerald-900/70 p-2 rounded-lg border border-yellow-400/60">
+          <div class="font-black text-yellow-300 mb-1">丙、每日宜忌</div>
+          <div class="text-emerald-100">宜：祭祀、出行、開市、嫁娶、搬遷<br/>忌：安葬、破土</div>
+        </div>
+        <div class="bg-emerald-900/70 p-2 rounded-lg border border-emerald-400/40">
+          <div class="font-black text-emerald-300 mb-1">丁、農作物播種</div>
+          <div class="text-emerald-100">北部：冬瓜、南瓜<br/>中部：西瓜、蕃茄<br/>南部：西瓜、甜瓜</div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="img-dragon-boat">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：清華所畫的「端午節」圖】</div>
+      <svg viewBox="0 0 320 150" class="w-full max-w-[280px] h-auto rounded-xl bg-[#0F2D22] p-2">
+        <path d="M10,115 Q50,105 90,115 T170,115 T250,115 T310,115 L310,145 L10,145 Z" fill="#0284C7" opacity="0.5" />
+        <path d="M45,95 Q160,115 265,90 L250,108 Q160,124 60,108 Z" fill="#FACC15" stroke="#EF4444" stroke-width="2" />
+        <circle cx="268" cy="84" r="10" fill="#EF4444" />
+        <path d="M274,80 L286,76 L278,86 Z" fill="#FACC15" />
+        <circle cx="95" cy="84" r="6" fill="#FDE68A" /><line x1="95" y1="90" x2="88" y2="118" stroke="#FDE047" stroke-width="2.5" />
+        <circle cx="135" cy="86" r="6" fill="#FDE68A" /><line x1="135" y1="92" x2="128" y2="120" stroke="#FDE047" stroke-width="2.5" />
+        <circle cx="175" cy="86" r="6" fill="#FDE68A" /><line x1="175" y1="92" x2="168" y2="120" stroke="#FDE047" stroke-width="2.5" />
+        <circle cx="215" cy="84" r="6" fill="#FDE68A" /><line x1="215" y1="90" x2="208" y2="118" stroke="#FDE047" stroke-width="2.5" />
+        <polygon points="52,25 34,54 70,54" fill="#16A34A" stroke="#FEF08A" stroke-width="1.5" />
+        <line x1="39" y1="42" x2="65" y2="42" stroke="#FEF08A" stroke-width="1.5" />
+        <text x="52" y="68" fill="#FEF08A" font-size="10" font-weight="bold" text-anchor="middle">粽子</text>
+        <text x="175" y="42" fill="#38BDF8" font-size="12" font-weight="bold" text-anchor="middle">水上划龍舟比賽</text>
+      </svg>
+    </div>
+  </template>
+
+  <template id="img-old-street-arcade">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：老街建築與空間位置示意圖】</div>
+      <svg viewBox="0 0 320 175" class="w-full max-w-[290px] h-auto rounded-xl bg-[#0F2D22] p-2">
+        <!-- 建築立面 -->
+        <rect x="30" y="38" width="110" height="95" fill="#78350F" stroke="#FDE68A" stroke-width="1.5" />
+        <polygon points="24,38 85,16 146,38" fill="#B45309" stroke="#FDE68A" stroke-width="1.5" />
+        <!-- 丙：騎樓拱廊通道 -->
+        <rect x="140" y="55" width="145" height="78" fill="#92400E" stroke="#FDE68A" stroke-width="1.5" />
+        <path d="M155,133 L155,92 A16,16 0 0,1 187,92 L187,133 Z" fill="#1E4D3B" stroke="#FACC15" stroke-width="2" />
+        <path d="M202,133 L202,92 A16,16 0 0,1 234,92 L234,133 Z" fill="#1E4D3B" stroke="#FACC15" stroke-width="2" />
+        <path d="M249,133 L249,92 A16,16 0 0,1 275,92 L275,133 Z" fill="#1E4D3B" stroke="#FACC15" stroke-width="2" />
+        <!-- 地面街道 -->
+        <rect x="15" y="133" width="290" height="28" fill="#374151" />
+        <!-- 標示甲、乙、丙 -->
+        <rect x="52" y="45" width="38" height="20" rx="4" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1.5" />
+        <text x="71" y="59" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">甲</text>
+        <text x="71" y="76" fill="#BAE6FD" font-size="9" text-anchor="middle">二樓屋頂牌樓</text>
+
+        <rect x="75" y="137" width="38" height="20" rx="4" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1.5" />
+        <text x="94" y="151" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">乙</text>
+        <text x="155" y="151" fill="#E5E7EB" font-size="9.5" text-anchor="middle">馬路與攤販</text>
+
+        <rect x="200" y="25" width="44" height="22" rx="5" fill="#FACC15" />
+        <text x="222" y="40" fill="#143528" font-size="12" font-weight="900" text-anchor="middle">丙</text>
+        <line x1="222" y1="47" x2="218" y2="85" stroke="#FACC15" stroke-width="2" />
+        <text x="222" y="19" fill="#FDE047" font-size="9.5" font-weight="bold" text-anchor="middle">遮陽避雨的走廊</text>
+      </svg>
+    </div>
+  </template>
+
+  <template id="img-shophouse">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：欣宜外公家的街屋剖面示意圖】</div>
+      <svg viewBox="0 0 320 185" class="w-full max-w-[290px] h-auto rounded-xl bg-[#0F2D22] p-2">
+        <!-- 二樓起居室（甲） -->
+        <rect x="65" y="25" width="180" height="58" fill="#78350F" stroke="#FDE68A" stroke-width="1.5" />
+        <text x="155" y="58" fill="#FEF3C7" font-size="11" font-weight="bold" text-anchor="middle">二樓：家人起居休息空間</text>
+        <!-- 一樓內部店鋪（乙） -->
+        <rect x="65" y="83" width="125" height="72" fill="#92400E" stroke="#FDE68A" stroke-width="1.5" />
+        <text x="127" y="122" fill="#FDE047" font-size="11" font-weight="bold" text-anchor="middle">一樓內部：店鋪擺設商品</text>
+        <!-- 一樓前方騎樓（丙） -->
+        <rect x="190" y="83" width="55" height="72" fill="#1E4D3B" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="3,2" />
+        <text x="217" y="116" fill="#7DD3FC" font-size="10" font-weight="bold" text-anchor="middle">前方走廊</text>
+        <text x="217" y="130" fill="#7DD3FC" font-size="9" text-anchor="middle">遮陽避雨</text>
+        <!-- 標示甲、乙、丙 -->
+        <rect x="14" y="42" width="34" height="22" rx="5" fill="#FACC15" />
+        <text x="31" y="57" fill="#143528" font-size="12" font-weight="900" text-anchor="middle">甲</text>
+        <line x1="48" y1="53" x2="65" y2="53" stroke="#FACC15" stroke-width="2" />
+
+        <rect x="14" y="110" width="34" height="22" rx="5" fill="#38BDF8" />
+        <text x="31" y="125" fill="#0F2D22" font-size="12" font-weight="900" text-anchor="middle">乙</text>
+        <line x1="48" y1="121" x2="65" y2="121" stroke="#38BDF8" stroke-width="2" />
+
+        <rect x="264" y="110" width="34" height="22" rx="5" fill="#34D399" />
+        <text x="281" y="125" fill="#0F2D22" font-size="12" font-weight="900" text-anchor="middle">丙</text>
+        <line x1="264" y1="121" x2="245" y2="121" stroke="#34D399" stroke-width="2" />
+      </svg>
+    </div>
+  </template>
+
+  <template id="img-songkran">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：東南亞傳入臺灣的節日活動】</div>
+      <svg viewBox="0 0 300 140" class="w-full max-w-[260px] h-auto rounded-xl bg-[#0F2D22] p-2">
+        <circle cx="75" cy="52" r="14" fill="#FDE68A" />
+        <rect x="60" y="68" width="30" height="44" rx="8" fill="#38BDF8" />
+        <path d="M92,72 L116,66 L112,86 L92,84 Z" fill="#FACC15" />
+        <path d="M116,66 Q165,42 205,68" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" />
+        <path d="M118,75 Q165,58 202,82" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="5,4" />
+        <circle cx="222" cy="56" r="14" fill="#FDE68A" />
+        <rect x="207" y="72" width="30" height="44" rx="8" fill="#FB7185" />
+        <text x="150" y="128" fill="#FDE047" font-size="11" font-weight="bold" text-anchor="middle">拿水盆、水槍互相潑水祝福</text>
+      </svg>
+    </div>
+  </template>
+
+  <template id="img-bunun-calendar">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：布農族傳統古文物】</div>
+      <svg viewBox="0 0 320 95" class="w-full max-w-[290px] h-auto rounded-xl bg-[#0F2D22] p-2">
+        <rect x="14" y="20" width="292" height="54" rx="6" fill="#92400E" stroke="#FDE68A" stroke-width="2" />
+        <g stroke="#FEF08A" stroke-width="1.6" fill="none">
+          <circle cx="38" cy="40" r="7" />
+          <line x1="60" y1="30" x2="60" y2="54" /><line x1="72" y1="30" x2="72" y2="54" />
+          <path d="M92,52 Q105,24 118,52" />
+          <polygon points="140,54 148,32 156,54" />
+          <circle cx="180" cy="40" r="8" /><circle cx="180" cy="40" r="3" />
+          <line x1="205" y1="32" x2="225" y2="52" /><line x1="225" y1="32" x2="205" y2="52" />
+          <path d="M245,54 L245,30 L262,38 L245,44" />
+          <polygon points="278,54 285,32 292,54" />
+        </g>
+        <text x="160" y="86" fill="#FDE047" font-size="10" font-weight="bold" text-anchor="middle">用刀子在木板上刻畫圖形符號記載祭典與農事</text>
+      </svg>
+    </div>
+  </template>
+
+  <template id="img-zongzi-boy">
+    <div class="bg-[#143528] border-2 border-emerald-400/40 rounded-2xl p-3 sm:p-4 flex flex-col items-center shadow-inner">
+      <div class="text-sm sm:text-base font-bold text-yellow-300 mb-2">【附圖：志學手裡端著熱呼呼的美食】</div>
+      <svg viewBox="0 0 260 135" class="w-full max-w-[230px] h-auto rounded-xl bg-[#0F2D22] p-2">
+        <ellipse cx="130" cy="106" rx="75" ry="14" fill="#E5E7EB" />
+        <polygon points="105,65 82,102 128,102" fill="#15803D" stroke="#FEF08A" stroke-width="1.8" />
+        <line x1="90" y1="88" x2="120" y2="88" stroke="#FEF08A" stroke-width="1.5" />
+        <polygon points="155,65 132,102 178,102" fill="#16A34A" stroke="#FEF08A" stroke-width="1.8" />
+        <line x1="140" y1="88" x2="170" y2="88" stroke="#FEF08A" stroke-width="1.5" />
+        <path d="M105,52 Q98,40 106,28" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+        <path d="M155,52 Q162,40 154,28" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+        <text x="130" y="128" fill="#FDE047" font-size="10.5" font-weight="bold" text-anchor="middle">盤子上放著兩顆熱騰騰的三角粽子</text>
+      </svg>
+    </div>
+  </template>
+
+  <script>
+    // =========================================================================
+    // 國小四年級社會科完整題庫（涵蓋試卷一～十二大題完整題型與單元精選）
+    // 遵循陛下旨意：填充題與問答題不放範例答案提示，僅標示字數提示與關鍵字批改
+    // =========================================================================
+    const QUESTIONS = [
+      // ====== 一、是非題 ======
+      {
+        id: 1,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "1. 戰祭是排灣族重要的祭典活動，目的在祈求天神的保佑與祝福，並具有團結族人的意義，過去也有祈求征戰勝利的意義。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "「戰祭（Mayasvi）」是「鄒族」的重要傳統祭典；排灣族的重要祭典則是五年祭（Maljeveq）與小米收穫祭。"
+      },
+      {
+        id: 2,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "2. 舉辦傳統節慶活動，可以體會先民的智慧，並豐富家鄉居民的生活。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！傳統節慶承載先民順應自然與感恩敬天的智慧，也能凝聚社區向心力。"
+      },
+      {
+        id: 3,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "3. 土地公廟是臺灣最常見的廟宇。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！土地公（福德正神）守護鄉里與農作豐收，在街頭巷尾與田邊都能見到土地公廟。"
+      },
+      {
+        id: 4,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "4. 老街因為年代久遠，應該全數將它拆除，並改建成大樓。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "老街保留先民生活記憶與建築特色，應妥善規畫維護，而非全數拆除。"
+      },
+      {
+        id: 5,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "5. 農曆十二月的最後一天是除夕；農曆一月一日是春節。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！除夕全家人圍爐團圓，隔天農曆正月初一就是春節（過年）。"
+      },
+      {
+        id: 6,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "6. 母親節屬於人生不同階段的節日，部分學校會安排奉茶活動，讓學生感謝媽媽的辛勞。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！兒童節、青年節、母親節、父親節與重陽節都屬於與人生不同階段相關的節日。"
+      },
+      {
+        id: 7,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "7. 臺灣著名的廟宇行天宮在幾年前便撤除香爐和供桌，鼓勵信徒用手拜拜，這是為了符合時代潮流、響應環保所採取的創新做法。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！許多廟宇推行減香、減金或雙手合十誠心參拜，減少空氣汙染並兼顧傳統信仰。"
+      },
+      {
+        id: 8,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "8. 現代社會實施週休二日，使工作和休閒可以相互調劑。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！週休二日讓民眾在平日工作與學習之餘，週末能安排休閒或家庭活動。"
+      },
+      {
+        id: 9,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "9. 農曆一月十五是元宵節，農曆七月十五是中秋節，農曆八月十五則是中元節。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "日期寫反囉！農曆七月十五是「中元節」（普渡），農曆八月十五才是「中秋節」（賞月吃月餅）。"
+      },
+      {
+        id: 10,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "10. 農民從事耕作，主要是依照季節變化。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！春耕、夏耘、秋收、冬藏，農業活動與四季氣候變化息息相關。"
+      },
+      {
+        id: 11,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "11. 漢人觀察大自然變化發明農曆，並用來安排生活作息，作為一年之中工作和節慶的依據。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！漢人祖先觀察月亮盈虧與四季變化制定農曆，安排農耕作息與傳統節慶。"
+      },
+      {
+        id: 12,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "12. 傳統的生活作息有週休二日，現在的生活作息則按照自然的步調。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "剛好相反！傳統農業生活配合自然步調「日出而作，日入而息」；現代社會才有「週休二日」。"
+      },
+      {
+        id: 13,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "13. 傳統漢人會配合季節變化，進行農事、捕撈魚類等活動。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！無論是種植作物或沿海捕魚，傳統居民都會配合季節與氣候變化安排工作。"
+      },
+      {
+        id: 14,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "14. 漢人的祖先根據農曆，安排一年之中的工作和節慶，形成現在所使用的農民曆。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！農民曆結合農曆、二十四節氣與生活宜忌，流傳至今仍有人參考。"
+      },
+      {
+        id: 15,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "15. 漢人的祖先觀察自然的變化，發明農曆來安排生活作息與節慶等，而原住民族對於農耕、狩獵與祭祀等活動的內容，也流傳了豐富的文字紀錄資料。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "早期原住民族沒有文字，是透過「口耳相傳」、歌謠祭儀或刻畫符號（如布農族木刻畫曆）將知識流傳下來。"
+      },
+      {
+        id: 16,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "16. 廟前廣場是神聖的地方，不可以隨意進入。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "廟前廣場是家鄉居民日常休閒聚會、聊天、舉辦活動與市集的重要公共場所。"
+      },
+      {
+        id: 17,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "17. 和平紀念日和開國紀念日、國慶日一樣，都是國家的重要節日。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！1月1日開國紀念日、2月28日和平紀念日、10月10日國慶日，都是國家的重要節日。"
+      },
+      {
+        id: 18,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "18. 部分老街經過規畫和維護後，能吸引遊客參觀，成為家鄉重要的文化特色。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！例如三峽老街、鹿港老街、大溪老街等，經過保存與規畫後成為文化觀光亮點。"
+      },
+      {
+        id: 19,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "19. 每個人在人生不同的階段，可能會有屬於自己的節日，以提醒自己在這個階段的重要性與責任，小學生還需要父母和師長的照顧，過兒童節並沒有人生階段的意義。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "✕（錯誤）",
+        explanation: "兒童節也是人生重要階段的節日！提醒社會關懷兒童權益，也讓孩子感受關愛並學習成長責任。"
+      },
+      {
+        id: 20,
+        section: "一、是非題",
+        type: "tf",
+        prompt: "20. 老街中的傳統建築與街道等，保留了過去家鄉先民的生活記憶，是家鄉重要的文化特色。",
+        options: ["○（正確）", "✕（錯誤）"],
+        answer: "○（正確）",
+        explanation: "正確！老街建築上的雕刻、牌樓與騎樓都是先民生活智慧的見證。"
+      },
+
+      // ====== 二、選擇題 ======
+      {
+        id: 21,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "1. 吃粽子、划龍舟、插艾草是哪個傳統節日的主要活動？",
+        options: ["① 春節", "② 中秋節", "③ 端午節", "④ 清明節"],
+        answer: "③ 端午節",
+        explanation: "農曆五月五日端午節有吃粽子、划龍舟、在門口插艾草與菖蒲、戴香包等習俗。"
+      },
+      {
+        id: 22,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "2. 下列哪一個節日時，人們會到親友家互相拜年？",
+        options: ["① 中秋節", "② 春節", "③ 端午節", "④ 清明節"],
+        answer: "② 春節",
+        explanation: "農曆春節期間，大家會穿著新衣到親友家拜年、互道恭喜。"
+      },
+      {
+        id: 23,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "3. 下列何者「不是」原住民族的主要祭典？",
+        options: ["① 開學祭", "② 播種祭", "③ 五年祭", "④ 大獵祭"],
+        answer: "① 開學祭",
+        explanation: "播種祭（如布農族）、五年祭（排灣族）、大獵祭（卑南族）都是原住民族傳統祭典；沒有「開學祭」。"
+      },
+      {
+        id: 24,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "4. 海晨的姐姐要選擇結婚的日子，她應該參考下列何者來挑選？",
+        options: ["① 農民曆", "② 六法全書", "③ 國語字典", "④ 社會課本"],
+        answer: "① 農民曆",
+        explanation: "農民曆記載每日適宜或忌諱的事項（如嫁娶、搬遷、開市），現代人挑選結婚好日子仍常參考。"
+      },
+      {
+        id: 25,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "5. 老街店鋪具有許多功能，通常在店鋪內會擺設商品，而店鋪後面的空間則是什麼場所？",
+        options: ["① 飼養牲畜", "② 農業耕種", "③ 商家起居作息", "④ 擺放農具"],
+        answer: "③ 商家起居作息",
+        explanation: "老街街屋通常「前店後住」或「樓下開店、樓上居住」，店鋪後方或樓上是商家起居作息的場所。"
+      },
+      {
+        id: 26,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "6. 對老街的敘述，下列何者「錯誤」？",
+        options: ["① 都是新建的大樓", "② 由早期的市集形成", "③ 早期居民進行商品買賣的場所", "④ 大多位於人潮較多的地方"],
+        answer: "① 都是新建的大樓",
+        explanation: "老街保留許多早期傳統街屋與建築特色，並非都是新建的大樓。"
+      },
+      {
+        id: 27,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "7. 下列哪些節日有助於了解臺灣的發展歷史？",
+        options: ["① 春節、元宵節", "② 國慶日、和平紀念日", "③ 兒童節、青年節", "④ 潑水節、耶誕節"],
+        answer: "② 國慶日、和平紀念日",
+        explanation: "國慶日、和平紀念日、開國紀念日屬於「國家的重要節日」，能幫助我們認識國家發展歷史。"
+      },
+      {
+        id: 28,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "8. 關於老街的興起，下列敘述何者「錯誤」？",
+        options: ["① 商品買賣熱絡後形成市集", "② 通常位在人煙稀少的地方", "③ 許多店鋪相連形成商店街", "④ 許多店鋪開設在道路的兩旁"],
+        answer: "② 通常位在人煙稀少的地方",
+        explanation: "老街通常興起於廟口、港口或交通便利等「人潮聚集」的地方，而不是人煙稀少處。"
+      },
+      {
+        id: 29,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "9. 早期人們進行下列哪一種活動時，「不用」參考農民曆？",
+        options: ["① 結婚", "② 搬家", "③ 吃飯", "④ 栽種作物"],
+        answer: "③ 吃飯",
+        explanation: "日常三餐吃飯不需要翻農民曆；結婚、搬家（入宅）與栽種農作物才會參考農民曆。"
+      },
+      {
+        id: 30,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "10. 關於傳統節慶的意義，下列各項敘述何者「錯誤」？",
+        options: [
+          "① 中元節具有普渡亡靈的含義",
+          "② 清明節是表達對祖先的懷念",
+          "③ 春節是新的一年的開始",
+          "④ 中秋節是吃粽子、划龍舟的日子"
+        ],
+        answer: "④ 中秋節是吃粽子、划龍舟的日子",
+        explanation: "吃粽子、划龍舟是「端午節」的活動；中秋節則是賞月、吃月餅和柚子。"
+      },
+      {
+        id: 31,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "11. 每年的八月八日全國各地都會舉辦父親節活動。請問：舉辦此活動的主要目的是什麼？",
+        options: ["① 表達對青年的期望", "② 表達對兒童的關懷", "③ 表達對父親的敬愛與感謝", "④ 學習惜物與愛人的智慧"],
+        answer: "③ 表達對父親的敬愛與感謝",
+        explanation: "父親節旨在感謝爸爸平時照顧家庭的辛勞與付出。"
+      },
+      {
+        id: 32,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "12. 下列何者「不是」傳統農村生活的情形？",
+        options: ["① 白天工作", "② 晚上休息", "③ 插秧、施肥", "④ 有時輪晚班、大夜班"],
+        answer: "④ 有時輪晚班、大夜班",
+        explanation: "輪晚班、大夜班或24小時便利商店是「現代工商業社會」才有的生活型態。"
+      },
+      {
+        id: 33,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "13. 在原住民族的傳統信仰中，會以下列哪種方式，表達對祖靈或神靈的敬畏，祈求保佑？",
+        options: ["① 廟會", "② 祭典", "③ 繞境", "④ 燒香"],
+        answer: "② 祭典",
+        explanation: "原住民族透過傳統「祭典」（如豐年祭、祖靈祭、播種祭）向祖靈與神靈表達感恩與祈福。"
+      },
+      {
+        id: 34,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "14. 紹恩和爸爸、媽媽每個星期天會到教會做禮拜，下列哪些是他們可能會做的活動？\n甲、禱告　乙、唱詩歌　丙、燒香拜拜　丁、祈禱平安",
+        options: ["① 甲乙丁", "② 甲丙丁", "③ 甲乙丙丁", "④ 甲丁"],
+        answer: "① 甲乙丁",
+        explanation: "基督教與天主教在教會做禮拜會禱告、唱詩歌、祈禱平安；燒香拜拜則是民間傳統廟宇的儀式。"
+      },
+      {
+        id: 35,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "15. 下列何者是卑南族的傳統祭典，目的在傳承技巧？",
+        options: ["① 豐年祭", "② 大獵祭", "③ 播種祭", "④ 五年祭"],
+        answer: "② 大獵祭",
+        explanation: "卑南族每年歲末舉辦「大獵祭」，除了感恩祈福，也訓練年輕男子野外求生與狩獵技巧。"
+      },
+      {
+        id: 36,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "16. 以諾看到農民曆中關於今日人們適宜或不適宜從事的活動中寫到：「宜祭祀、祈福、出行、會親友……，忌開市、入宅、探病…。」請問，當天人們「不適宜」從事的活動是下列哪一種？",
+        options: ["① 拜訪親友", "② 到醫院探望病人", "③ 到廟裡拜拜", "④ 以上皆是"],
+        answer: "② 到醫院探望病人",
+        explanation: "農民曆寫著「忌探病」，表示當天不適宜到醫院探望病人；「會親友、祭祀」則在適宜項目中。"
+      },
+      {
+        id: 37,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "17. 了解漢人按照農曆安排的傳統節慶，以及原住民族配合自然步調舉行的豐年祭、大獵祭等知識後，對我們有什麼意義？",
+        options: ["① 可以當選模範生", "② 體會先民流傳下來的智慧", "③ 可以當老師", "④ 從此放下課業，參加臺灣各地的節慶活動"],
+        answer: "② 體會先民流傳下來的智慧",
+        explanation: "認識不同族群的節慶與生活步調，能讓我們體會先民順應自然的智慧並尊重多元文化。"
+      },
+      {
+        id: 38,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "18. 現代與過去的生活型態大不相同，下列敘述何者正確？",
+        options: ["① 人們同樣日出而作，日入而息", "② 現在過夜生活的人比過去多", "③ 過去與現在的白天和晚上都可以種稻", "④ 生活同樣悠閒不緊張"],
+        answer: "② 現在過夜生活的人比過去多",
+        explanation: "現代電力與照明發達，有夜市、24小時商店與夜班工作，過夜生活的人比傳統社會多。"
+      },
+      {
+        id: 39,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "19. 面對不同的信仰時，下列何者是正確的做法？",
+        options: ["① 歧視與偏見", "② 尊重與包容", "③ 重視與實踐", "④ 關心與照顧"],
+        answer: "② 尊重與包容",
+        explanation: "臺灣是多元文化社會，面對不同宗教信仰應秉持「尊重與包容」的態度。"
+      },
+      {
+        id: 40,
+        section: "二、選擇題",
+        type: "single",
+        prompt: "20. 定期評量前，詩明去文昌廟祭拜主管考試的神明文昌帝君，請問這項行為符合下列哪一項敘述？",
+        options: ["① 表達對神靈的敬畏", "② 聯絡居民感情", "③ 祈求平安順利", "④ 促進社會祥和"],
+        answer: "③ 祈求平安順利",
+        explanation: "考生祭拜文昌帝君主要是祈求考試平安順利、心神安定（同時自己也要認真複習喔！）。"
+      },
+
+      // ====== 三、圈圈看 ======
+      {
+        id: 41,
+        section: "三、圈圈看",
+        type: "single",
+        prompt: "1-1. 原住民族的傳統信仰有祖靈和（ ①自然界神靈 ／ ②天上聖母 ），漢人則是會透過興建（ ①教堂 ／ ②廟宇 ）來祭拜神明。\n請選出兩格依序正確的選項：",
+        options: [
+          "①自然界神靈 ； ②廟宇",
+          "①自然界神靈 ； ①教堂",
+          "②天上聖母 ； ②廟宇",
+          "②天上聖母 ； ①教堂"
+        ],
+        answer: "①自然界神靈 ； ②廟宇",
+        explanation: "原住民族信仰祖靈與自然界神靈；漢人傳統信仰則興建「廟宇」祭拜神明（天上聖母即媽祖）。"
+      },
+      {
+        id: 42,
+        section: "三、圈圈看",
+        type: "single",
+        prompt: "1-2. 大多數的信仰都在鼓勵人（ ①自私自利 ／ ②行善助人 ）、勇敢克服困難，具有（ ①迅速致富 ／ ②安定人心 ）的功能。\n請選出兩格依序正確的選項：",
+        options: [
+          "②行善助人 ； ②安定人心",
+          "①自私自利 ； ①迅速致富",
+          "②行善助人 ； ①迅速致富",
+          "①自私自利 ； ②安定人心"
+        ],
+        answer: "②行善助人 ； ②安定人心",
+        explanation: "正向的宗教信仰鼓勵人們「行善助人」，並在面對困難與壓力時發揮「安定人心」的力量。"
+      },
+
+      // ====== 四、排出正確的順序 ======
+      {
+        id: 43,
+        section: "四、排出正確的順序",
+        type: "order",
+        prompt: "1. 下列傳統節慶，請依照一年的時間前後順序（農曆由早到晚）依序點選排列：",
+        options: ["① 中元節", "② 清明節", "③ 中秋節", "④ 端午節", "⑤ 春節"],
+        answer: ["⑤ 春節", "② 清明節", "④ 端午節", "① 中元節", "③ 中秋節"],
+        explanation: "一年順序：⑤春節（農曆1/1） → ②清明節（國曆4/4或4/5左右） → ④端午節（農曆5/5） → ①中元節（農曆7/15） → ③中秋節（農曆8/15）。"
+      },
+      {
+        id: 44,
+        section: "四、排出正確的順序",
+        type: "order",
+        prompt: "2. 關於老街形成的過程，請依照時間先後順序依序點選排列：",
+        options: [
+          "① 商人、小販聚集，進行商品買賣。",
+          "② 廟宇吸引人潮。",
+          "③ 早期的「商店街」部分演變為現在家鄉的「老街」。",
+          "④ 商品買賣的場所漸漸發展成市集或商店街。"
+        ],
+        answer: [
+          "② 廟宇吸引人潮。",
+          "① 商人、小販聚集，進行商品買賣。",
+          "④ 商品買賣的場所漸漸發展成市集或商店街。",
+          "③ 早期的「商店街」部分演變為現在家鄉的「老街」。"
+        ],
+        explanation: "正確順序：先有②廟宇吸引人潮 → ①商人小販聚集買賣 → ④漸漸發展成市集或商店街 → ③演變為今日的老街。"
+      },
+
+      // ====== 五、配合題（精選代表題） ======
+      {
+        id: 45,
+        section: "五、配合題",
+        type: "single",
+        prompt: "1. 節慶配對：下列哪一個祭典或節慶屬於「卑南族傳承狩獵技巧的祭典」？",
+        options: ["甲、除夕", "乙、清明節", "丙、豐年祭", "丁、大獵祭"],
+        answer: "丁、大獵祭",
+        explanation: "丁、大獵祭是卑南族歲末傳承狩獵與野外技能的重要祭典（甲為團圓年夜飯、乙為掃墓、丙為阿美族感恩豐收）。"
+      },
+      {
+        id: 46,
+        section: "五、配合題",
+        type: "single",
+        prompt: "2. 各地街道配對：下列哪一條街道以「薑黃飯是特色美食」聞名（具東南亞多元文化風貌）？",
+        options: ["甲、橋南老街", "乙、印尼街", "丙、三峽老街"],
+        answer: "乙、印尼街",
+        explanation: "乙、印尼街有道地的薑黃飯等東南亞美食；丙、三峽老街以金牛角麵包與藍染聞名；甲、橋南老街因港口淤積轉為寧靜住宅區。"
+      },
+      {
+        id: 47,
+        section: "五、配合題",
+        type: "single",
+        prompt: "3. 節日分類：下列哪一個節日屬於「各行各業的節日」？",
+        options: ["① 勞動節（5月1日）", "② 青年節（3月29日）", "③ 父親節（8月8日）", "④ 兒童節（4月4日）"],
+        answer: "① 勞動節（5月1日）",
+        explanation: "勞動節（以及教師節、警察節、護理師節）屬於「各行各業的節日」；青年節、父親節、兒童節屬於人生不同階段的節日。"
+      },
+      {
+        id: 48,
+        section: "五、配合題",
+        type: "single",
+        prompt: "5. 老街特色配對：下列哪一條老街「早期有許多買賣農具的店鋪，現在是居民平日購物的商店街」？",
+        options: ["甲、三峽老街", "乙、南屯老街", "丙、鹿港老街"],
+        answer: "乙、南屯老街",
+        explanation: "臺中「乙、南屯老街」早期是農具打鐵店聚集地；三峽老街以藍染聞名；鹿港老街保留早期閩南式建築。"
+      },
+      {
+        id: 49,
+        section: "五、配合題",
+        type: "multi",
+        prompt: "6. 下列哪些是屬於「現代根據陽曆（國曆）安排的節日」？（複選，請點選所有符合項目）",
+        options: [
+          "甲、清明節",
+          "乙、教師節",
+          "丙、中秋節",
+          "丁、國慶日",
+          "戊、中元節",
+          "己、父親節",
+          "庚、端午節",
+          "辛、元宵節",
+          "壬、世界閱讀日"
+        ],
+        answer: ["甲、清明節", "乙、教師節", "丁、國慶日", "己、父親節", "壬、世界閱讀日"],
+        explanation: "清明節（國曆4/4或4/5）、教師節（9/28）、國慶日（10/10）、父親節（8/8）、世界閱讀日（4/23）都是依陽曆安排；中秋、中元、端午、元宵則依農曆。"
+      },
+      {
+        id: 50,
+        section: "五、配合題",
+        type: "multi",
+        prompt: "8. 下列哪些資訊「可以在農民曆中查詢到」？（複選，請點選所有符合項目）",
+        options: [
+          "甲、國曆日期",
+          "乙、農曆日期",
+          "丙、星期",
+          "丁、法律條文",
+          "戊、近期適合栽種的農作物",
+          "己、國際新聞",
+          "庚、未來新科技產品上市日期",
+          "辛、當天適宜或不適宜從事的活動"
+        ],
+        answer: ["甲、國曆日期", "乙、農曆日期", "丙、星期", "戊、近期適合栽種的農作物", "辛、當天適宜或不適宜從事的活動"],
+        explanation: "農民曆可查到國曆、農曆、星期、節氣、適合栽種的作物與每日宜忌；法律條文、國際新聞與新科技上市日期則不在裡面。"
+      },
+      {
+        id: 51,
+        section: "五、配合題",
+        type: "single",
+        prompt: "13. 漢人傳統信仰中，哪一位神明有「天上聖母」的稱號，常在農曆三月舉辦盛大繞境活動？",
+        options: ["甲、媽祖", "乙、土地公", "丙、文昌帝君", "丁、保生大帝"],
+        answer: "甲、媽祖",
+        explanation: "「媽祖」又稱天上聖母；土地公又稱福德正神，負責守護村莊與保佑作物豐收。"
+      },
+
+      // ====== 六、填填看（無範例試題答案，僅提示字數，關鍵字過關） ======
+      {
+        id: 52,
+        section: "六、填填看",
+        type: "text",
+        prompt: "1. 慶祝耶穌誕生的（　　　）節，是受國際交流影響所產生的節日。",
+        placeholder: "請輸入答案（2個字，不含「節」字）...",
+        answer: "耶誕（或聖誕）",
+        acceptKeywords: ["耶誕", "聖誕"],
+        explanation: "每年12月25日的「耶誕節」（聖誕節）是慶祝耶穌誕生的西方節日，受國際文化交流影響傳入臺灣。"
+      },
+      {
+        id: 53,
+        section: "六、填填看",
+        type: "text",
+        prompt: "2. 在（　　　）節時，許多人都會祭拜亡故親人，也會到先人墓地掃墓祭祖。",
+        placeholder: "請輸入答案（2個字，不含「節」字）...",
+        answer: "清明",
+        acceptKeywords: ["清明"],
+        explanation: "「清明節」是慎終追遠、掃墓祭祖的重要傳統節日。"
+      },
+      {
+        id: 54,
+        section: "六、填填看",
+        type: "text",
+        prompt: "3. 排灣族相信祖靈會回到部落探訪子孫，所以舉行（　　　）祭，以感謝與追念祖先。",
+        placeholder: "請輸入答案（2個字，不含「祭」字）...",
+        answer: "五年",
+        acceptKeywords: ["五年"],
+        explanation: "排灣族每隔五年舉辦一次「五年祭」，迎請祖靈回到部落並祈求庇佑。"
+      },
+      {
+        id: 55,
+        section: "六、填填看",
+        type: "text",
+        prompt: "4. 近年來，由於（　　　）的移入、移工的增加，出現不同文化的商店，讓家鄉的街道呈現多元的風貌。",
+        placeholder: "請輸入第一個括號的答案（3個字）...",
+        answer: "新住民",
+        acceptKeywords: ["新住民", "移民"],
+        explanation: "近年來由於「新住民」的移入與「移工」的增加，家鄉出現許多東南亞等異國商店。"
+      },
+      {
+        id: 56,
+        section: "六、填填看",
+        type: "text",
+        prompt: "5. 雅美族（達悟族）人配合（　　　）季節的捕撈活動，發展出各種祭典儀式。",
+        placeholder: "請輸入答案（2個字）...",
+        answer: "飛魚",
+        acceptKeywords: ["飛魚"],
+        explanation: "蘭嶼雅美族（達悟族）配合「飛魚」迴游季節舉辦招魚祭、終食祭與收藏祭。"
+      },
+      {
+        id: 57,
+        section: "六、填填看",
+        type: "text",
+        prompt: "6. 家鄉的發展過程中，（　　　）是人們經常聚集的地方，吸引許多商人、小販聚集到附近進行商品買賣，因而形成市集或商店街。",
+        placeholder: "請輸入答案（2個字）...",
+        answer: "廟宇",
+        acceptKeywords: ["廟宇", "寺廟"],
+        explanation: "早期的「廟宇」是信仰與聚會中心，吸引人潮與小販聚集，逐漸形成市集與老街。"
+      },
+      {
+        id: 58,
+        section: "六、填填看",
+        type: "text",
+        prompt: "8. 端午節的時候，許多人會在門口插上（　　　）祈求健康和平安。",
+        placeholder: "請輸入答案（2個字）...",
+        answer: "艾草（或菖蒲）",
+        acceptKeywords: ["艾草", "菖蒲"],
+        explanation: "端午節在門口懸掛「艾草」與「菖蒲」，象徵驅邪避疫、祈求平安健康。"
+      },
+      {
+        id: 59,
+        section: "六、填填看",
+        type: "text",
+        prompt: "10. 漢人的祖先根據（　　　）安排生活作息、工作及節慶等，形成人們所使用的農民曆。",
+        placeholder: "請輸入答案（2個字）...",
+        answer: "農曆",
+        acceptKeywords: ["農曆"],
+        explanation: "漢人祖先依據「農曆」與四季變化安排農耕與節慶，逐步發展成今日的農民曆。"
+      },
+
+      // ====== 七、看圖回答問題 ======
+      {
+        id: 60,
+        section: "七、看圖回答問題",
+        type: "single",
+        prompt: "1. 【閱讀四位小朋友的信仰態度】\n甲：我和表哥的信仰雖然不同，但我們會互相尊重彼此的信仰。\n乙：照顧爺爺的看護來自國外，因為信仰的關係不能吃豬肉，但我仍請她入境隨俗，一起吃豬肉。\n丙：姑姑一家人會在飯前進行禱告，跟他們吃飯時，我都會等他們禱告完再開動。\n丁：在災難發生後，我會跟家人一起參與捐贈物資的活動，給災民及時的幫助。\n\n請問：四個小朋友中，哪一位對於信仰的行為或態度「不恰當」？",
+        options: ["① 甲", "② 乙", "③ 丙", "④ 丁"],
+        answer: "② 乙",
+        explanation: "「乙」明知外國看護因宗教信仰不能吃豬肉，卻仍要她一起吃豬肉，缺乏對不同信仰飲食禁忌的尊重與包容。"
+      },
+      {
+        id: 61,
+        section: "七、看圖回答問題",
+        type: "text",
+        prompt: "1-2. 【承上題】針對態度不恰當的「乙」同學，你建議他應該怎麼做比較適當？",
+        placeholder: "請輸入你的建議（約 6～15 個字）...",
+        answer: "尊重她的信仰，為她準備不含豬肉的食物（或牛肉、雞肉、蔬食）。",
+        acceptKeywords: ["尊重", "不吃豬", "其他食物", "不含豬", "準備別的", "包容"],
+        explanation: "只要寫出「尊重她的信仰」或「為她準備不含豬肉的食物」等關鍵概念即可過關！"
+      },
+      {
+        id: 62,
+        section: "七、看圖回答問題",
+        type: "single",
+        imgTemplate: "img-lantern-reunion",
+        prompt: "2-1. 請觀察附圖中的「甲圖」與「乙圖」，哪一圖的活動是「除夕夜」的傳統習俗？",
+        options: ["① 甲圖（夜空施放煙火）", "② 乙圖（全家人圍爐團圓、發壓歲錢）"],
+        answer: "② 乙圖（全家人圍爐團圓、發壓歲錢）",
+        explanation: "乙圖中全家人圍坐圓桌吃團圓飯、長輩發壓歲錢，正是「除夕夜」的傳統習俗；甲圖施放煙火則是元宵節活動。"
+      },
+      {
+        id: 63,
+        section: "七、看圖回答問題",
+        type: "single",
+        imgTemplate: "img-dehua-calendar",
+        prompt: "3. 請觀察「德華的 12 月行事曆」，下列敘述何者「正確」？",
+        options: [
+          "① 12月19日德華要參加「戶外教育」",
+          "② 每週二德華要去「逛夜市」",
+          "③ 德華在12月10日要「回爺爺家」",
+          "④ 12月27日是德華的生日"
+        ],
+        answer: "① 12月19日德華要參加「戶外教育」",
+        explanation: "對照行事曆：12月19日（週五）為「戶外教育」；每週二上「畫畫課」；12月27日（週六）「回爺爺家」。"
+      },
+      {
+        id: 64,
+        section: "七、看圖回答問題",
+        type: "text",
+        imgTemplate: "img-oct-calendar",
+        prompt: "4. 請看「10 月行事曆」，10 月 10 日標記「甲」是國家的重要節日，請寫出該節日的名稱。",
+        placeholder: "請輸入節日名稱（3個字）...",
+        answer: "國慶日（或雙十節）",
+        acceptKeywords: ["國慶", "雙十"],
+        explanation: "每年國曆10月10日是中華民國的「國慶日」（又稱雙十節）。"
+      },
+      {
+        id: 65,
+        section: "七、看圖回答問題",
+        type: "text",
+        imgTemplate: "img-farmer-almanac",
+        prompt: "5. 觀察「農民曆」圖示，農民曆中會告訴我們哪些事情？請寫出其中一項即可過關。",
+        placeholder: "請輸入農民曆提供的一項資訊（約 2～8 個字）...",
+        answer: "國曆與農曆日期、節氣、每日宜忌、適合栽種的農作物等。",
+        acceptKeywords: ["日期", "農曆", "國曆", "節氣", "宜", "忌", "作物", "種", "星期", "日出", "好日子"],
+        explanation: "農民曆記載國曆農曆對照、二十四節氣、每日宜忌與各區適合栽種的農作物。"
+      },
+      {
+        id: 66,
+        section: "七、看圖回答問題",
+        type: "text",
+        imgTemplate: "img-dragon-boat",
+        prompt: "6. 上圖是清華所畫的「端午節」圖，圖中呈現了端午節的哪兩種習俗或活動？請寫出一種或兩種。",
+        placeholder: "請輸入圖中的端午節活動（約 3～8 個字）...",
+        answer: "划龍舟、吃粽子",
+        acceptKeywords: ["龍舟", "粽子", "包粽", "吃粽"],
+        explanation: "圖中清楚畫出了水上「划龍舟」比賽與香噴噴的「吃粽子」。"
+      },
+      {
+        id: 67,
+        section: "七、看圖回答問題",
+        type: "single",
+        imgTemplate: "img-old-street-arcade",
+        prompt: "7. 上圖為老街建築空間示意圖，圖中哪一個代號代表的是可供行人遮陽避雨的「騎樓」？",
+        options: ["① 甲", "② 乙", "③ 丙"],
+        answer: "③ 丙",
+        explanation: "「丙」位於建築物一樓前方、有柱子支撐的拱廊通道，就是臺灣老街常見的「騎樓」。"
+      },
+
+      // ====== 八、回答問題（無範例試題答案，僅提示字數，關鍵字過關） ======
+      {
+        id: 68,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "1. 媽祖是臺灣廟宇常見的神明，又有什麼稱號？",
+        placeholder: "請輸入答案（4個字）...",
+        answer: "天上聖母（或天后、媽祖婆）",
+        acceptKeywords: ["天上聖母", "天后", "聖母"],
+        explanation: "媽祖又稱為「天上聖母」或「天后」，是守護海上航行與居民平安的重要神明。"
+      },
+      {
+        id: 69,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "2. 廟宇因為響應環保，信仰的活動產生哪些變化？請寫出一項。",
+        placeholder: "請輸入一項環保變化（約 4～10 個字）...",
+        answer: "減少燒香與燒紙錢、撤除香爐供桌改用手拜拜等。",
+        acceptKeywords: ["減香", "少燒", "不燒", "手拜", "合十", "撤除香爐", "減少紙錢", "集中焚燒", "以米代金"],
+        explanation: "許多廟宇減少燒香、減少焚燒紙錢，或改用雙手合十參拜來響應環保。"
+      },
+      {
+        id: 70,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "6. 守護村莊、保佑作物豐收的神明是哪位？又稱為什麼？",
+        placeholder: "請輸入神明名稱（3～4個字）...",
+        answer: "土地公（又稱福德正神）",
+        acceptKeywords: ["土地公", "福德正神", "伯公"],
+        explanation: "守護鄉里村莊與保佑農作物豐收的是「土地公」，又稱為「福德正神」（客家族群稱伯公）。"
+      },
+      {
+        id: 71,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "16. 雅美族（達悟族）會配合哪一種魚類出沒季節進行捕撈活動？",
+        placeholder: "請輸入魚類名稱（2個字）...",
+        answer: "飛魚",
+        acceptKeywords: ["飛魚"],
+        explanation: "蘭嶼雅美族（達悟族）每年配合「飛魚」洄游季節進行捕撈並舉行相關祭典。"
+      },
+      {
+        id: 72,
+        section: "八、回答問題",
+        type: "text",
+        prompt: "19. 請寫出兩種中秋節的傳統習俗或活動。",
+        placeholder: "請輸入兩種中秋節活動（約 4～10 個字）...",
+        answer: "賞月、吃月餅、吃柚子、家人團圓等。",
+        acceptKeywords: ["賞月", "月餅", "柚子", "團圓", "烤肉"],
+        explanation: "中秋節（農曆八月十五）有賞月、吃月餅、吃柚子與家人團聚的傳統習俗。"
+      },
+
+      // ====== 九、勾選題（複選） ======
+      {
+        id: 73,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "1. 下列哪些是「漢人的傳統節日」？（複選，請點選所有正確項目）",
+        options: ["① 中秋節", "② 端午節", "③ 春節", "④ 耶誕節"],
+        answer: ["① 中秋節", "② 端午節", "③ 春節"],
+        explanation: "中秋節、端午節、春節是漢人傳統節日；耶誕節則是受西方文化交流影響的節日。"
+      },
+      {
+        id: 74,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "2. 下列哪些屬於「除夕和春節的活動」？（複選，請點選所有正確項目）",
+        options: ["① 圍爐團圓。", "② 向親友拜年。", "③ 發壓歲錢。", "④ 划龍舟。"],
+        answer: ["① 圍爐團圓。", "② 向親友拜年。", "③ 發壓歲錢。"],
+        explanation: "圍爐團圓、發壓歲錢（除夕）與向親友拜年（春節）都是過年習俗；划龍舟是端午節活動。"
+      },
+      {
+        id: 75,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "4. 現在人們在進行哪些事情時，大多會參考農民曆？（複選，請點選所有正確項目）",
+        options: [
+          "① 選擇結婚的對象。",
+          "② 選擇結婚的日期。",
+          "③ 選擇考試的科目。",
+          "④ 選擇搬家的日期。",
+          "⑤ 選擇看醫生掛號的時段。"
+        ],
+        answer: ["② 選擇結婚的日期。", "④ 選擇搬家的日期。"],
+        explanation: "現代人決定結婚（嫁娶）或搬家（入宅）的好日子時，仍常參考農民曆上的宜忌。"
+      },
+      {
+        id: 76,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "5. 原住民族會在什麼時候，以不同的祭典或儀式，來表達對祖靈或神靈的敬畏，並祈求保佑？（複選）",
+        options: ["① 收割", "② 狩獵", "③ 征戰", "④ 出生", "⑤ 播種"],
+        answer: ["① 收割", "② 狩獵", "③ 征戰", "④ 出生", "⑤ 播種"],
+        explanation: "原住民族在播種、收割、狩獵、過去征戰以及族人出生等重要時刻，都會舉行祭典或儀式祈求祖靈庇佑。"
+      },
+      {
+        id: 77,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "8. 關於漢人的傳統信仰與生活的敘述，下列哪些正確？（複選）",
+        options: [
+          "① 星期天會到廟宇做禮拜、禱告。",
+          "② 燒香可以對神明表達敬意。",
+          "③ 有些廟宇會舉辦繞境活動。",
+          "④ 教堂是臺灣最常見的廟宇。",
+          "⑤ 廟前的廣場是人們休閒聚會的地方。"
+        ],
+        answer: [
+          "② 燒香可以對神明表達敬意。",
+          "③ 有些廟宇會舉辦繞境活動。",
+          "⑤ 廟前的廣場是人們休閒聚會的地方。"
+        ],
+        explanation: "星期天到「教堂」做禮拜、禱告是基督教與天主教的活動；漢人傳統廟宇則是燒香參拜、繞境與廟前廣場聚會。"
+      },
+      {
+        id: 78,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "12. 關於家鄉廟宇的敘述，下列哪些正確？（複選）",
+        options: [
+          "① 居民可透過廟宇舉辦的活動聯絡感情。",
+          "② 透過祭拜神明可以祈求平安。",
+          "③ 只要祭拜神明，就可以消除自己犯罪刑責。",
+          "④ 廟前廣場是許多人休閒聚會的場所。"
+        ],
+        answer: [
+          "① 居民可透過廟宇舉辦的活動聯絡感情。",
+          "② 透過祭拜神明可以祈求平安。",
+          "④ 廟前廣場是許多人休閒聚會的場所。"
+        ],
+        explanation: "信仰能祈求平安、安定人心並聯絡鄉里感情，但不能取代法律責任（做錯事仍須負起責任）。"
+      },
+      {
+        id: 79,
+        section: "九、勾選題",
+        type: "multi",
+        prompt: "13. 下列的現代節日，哪些屬於「各行各業的節日」？（複選）",
+        options: ["① 勞動節。", "② 教師節。", "③ 母親節。", "④ 警察節。", "⑤ 世界閱讀日。"],
+        answer: ["① 勞動節。", "② 教師節。", "④ 警察節。"],
+        explanation: "勞動節、教師節、警察節是感謝各行各業辛勞的節日；母親節屬人生階段節日，世界閱讀日屬議題節日。"
+      },
+
+      // ====== 十、活用題 ======
+      {
+        id: 80,
+        section: "十、活用題",
+        type: "single",
+        prompt: "1. 【世界議題節日】2月21日「國際母語日」建議大家使用母語，避免語言的消失；10月15日「世界洗手日」提醒大家正確洗手遠離疾病；12月18日「國際移民日」提醒大家對來自不同國家的親友表達尊重與關心。\n請問：下列哪一項行動最符合「國際母語日」的精神？",
+        options: [
+          "① 每天試著用閩南語、客語或原住民族語跟家人長輩聊天",
+          "② 禁止任何人在學校說家鄉的母語",
+          "③ 只有出國旅遊時才需要保護語言",
+          "④ 把母語課本全部丟掉"
+        ],
+        answer: "① 每天試著用閩南語、客語或原住民族語跟家人長輩聊天",
+        explanation: "在日常生活中多使用閩南語、客語、原住民族語等母語與家人溝通，就是響應國際母語日最好的行動！"
+      },
+      {
+        id: 81,
+        section: "十、活用題",
+        type: "multi",
+        prompt: "2. 不同的傳統節慶有不同的習俗活動，下列哪些同學從事的活動「與節慶習俗相符合」？（複選）",
+        options: [
+          "① 家霖在中元節時吃元宵。",
+          "② 采玲在除夕夜回家團圓。",
+          "③ 右翔在清明節隨爸媽上山掃墓。",
+          "④ 瑞恆在中秋節發起划龍舟活動。",
+          "⑤ 書洋在端午節學習包粽子。",
+          "⑥ 小瑋在元宵節時放風箏。"
+        ],
+        answer: [
+          "② 采玲在除夕夜回家團圓。",
+          "③ 右翔在清明節隨爸媽上山掃墓。",
+          "⑤ 書洋在端午節學習包粽子。"
+        ],
+        explanation: "除夕圍爐團圓（②）、清明掃墓（③）、端午包粽子（⑤）都符合節慶習俗；吃元宵在元宵節、划龍舟在端午節。"
+      },
+      {
+        id: 82,
+        section: "十、活用題",
+        type: "single",
+        prompt: "3. 家鄉先民大多會根據「甲、農曆」或「乙、國曆」安排農耕、祭祀節慶活動？後來這種曆法就形成了現在所使用的「農民曆」？",
+        options: [
+          "① 先民根據「農曆」安排活動，後來形成「農民曆」",
+          "② 先民根據「國曆」安排活動，後來形成「農民曆」",
+          "③ 先民根據「西元紀年」安排活動，後來形成「電話簿」",
+          "④ 先民完全不看任何曆法"
+        ],
+        answer: "① 先民根據「農曆」安排活動，後來形成「農民曆」",
+        explanation: "先民觀察自然變化制定「農曆」安排農耕與節慶，流傳至今成為大家參考的「農民曆」。"
+      },
+
+      // ====== 十一、題組題 ======
+      {
+        id: 83,
+        section: "十一、題組題",
+        type: "multi",
+        prompt: "1. 【閱讀俊熙的一月行事曆】俊熙在行事曆寫下：1月1日參加元旦升旗、週六週日安排複習功課與和爸爸打羽球、1月16日戶外教育參訪臺中科博館、1月23日放寒假。\n請問：下列和行事曆有關的敘述哪些「正確」？（複選）",
+        options: [
+          "① 俊熙的行事曆是依照農民曆安排學習與娛樂的活動。",
+          "② 俊熙週末的時間有學校活動，也有家庭活動。",
+          "③ 受週休二日影響，俊熙和家人會在星期六、日安排一家人的活動。",
+          "④ 由行事曆可知俊熙會參訪臺中科博館。"
+        ],
+        answer: [
+          "② 俊熙週末的時間有學校活動，也有家庭活動。",
+          "③ 受週休二日影響，俊熙和家人會在星期六、日安排一家人的活動。",
+          "④ 由行事曆可知俊熙會參訪臺中科博館。"
+        ],
+        explanation: "現代學校與家庭行事曆是依照「國曆（陽曆）」與週休二日安排，而不是農民曆（①錯誤）；其餘②③④皆正確。"
+      },
+      {
+        id: 84,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "2. 【教室討論傳統節慶】\n靜惠：「我最喜歡的就是農曆一月一日了！那天我們全家會早起先去拜拜，再去親友家拜訪、互道恭喜。」\n文霖：「我更喜歡的是這節日的前一天，大家會聚在一起吃團圓飯。」\n啟芳：「我喜歡的節日會有好吃的粽子和好看的龍舟比賽。」\n若瑜：「我們的節日沒有固定的時間，通常會由部落的長輩們開會決定，為期一到七天的豐年祭，這可是部落的大事呢！」\n\n請問：從上面的對話中，我們可以推測哪一個人是「原住民」？",
+        options: ["① 靜惠（春節）", "② 文霖（除夕）", "③ 啟芳（端午節）", "④ 若瑜（豐年祭）"],
+        answer: "④ 若瑜（豐年祭）",
+        explanation: "「豐年祭」是由部落長輩開會決定時間的原住民族重要祭典，因此「若瑜」是原住民（靜惠、文霖、啟芳分享的是漢人傳統節慶）。"
+      },
+      {
+        id: 85,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "3. 【君漢的行事曆】君漢使用一週七天、一週有兩日休息日的行事曆，把每個月該做的事記下來。請問君漢的行事曆是採用「農曆」還是「陽曆」，且兩日休息日是受哪一項制度影響？",
+        options: [
+          "① 陽曆（國曆）；週休二日制",
+          "② 農曆；日出而作制",
+          "③ 農民曆；二十四節氣制",
+          "④ 陰曆；全年無休制"
+        ],
+        answer: "① 陽曆（國曆）；週休二日制",
+        explanation: "現代一週七天、星期六與星期日休息的月曆採用的是「陽曆（國曆）」，並配合政府實施的「週休二日制」。"
+      },
+      {
+        id: 86,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "4. 【書勤的三峽老街實地調查】書勤和同學前往三峽老街調查，去當地一間具有兩百多年歷史、雕刻精美的廟宇祈求平安，又在附近工坊參加利用當地植物原料染布的 DIY 體驗，回家前還品嘗了當地特色麵包。\n請問：書勤參加的 DIY 體驗與品嘗的美食分別是三峽的哪兩項特色？",
+        options: [
+          "① 藍染 ； 金牛角麵包",
+          "② 紅染 ； 金包里鴨肉",
+          "③ 黑染 ； 薑黃飯",
+          "④ 彩繪燈籠 ； 太陽餅"
+        ],
+        answer: "① 藍染 ； 金牛角麵包",
+        explanation: "新北市「三峽老街」最著名的文化工藝是「藍染」，特色美食則是「金牛角麵包」，且當地有歷史悠久的「三峽祖師廟」。"
+      },
+      {
+        id: 87,
+        section: "十一、題組題",
+        type: "single",
+        imgTemplate: "img-songkran",
+        prompt: "5. 【觀察圖片中的節日】圖中人們拿著水盆、水槍互相潑水，這是近年來從東南亞地區（如泰國、緬甸）傳入臺灣的「潑水節」，通常在國曆幾月舉辦，具有什麼意義？",
+        options: [
+          "① 國曆 4 月；象徵洗去過去一年的不順利並給予對方祝福",
+          "② 國曆 12 月；象徵紀念屈原",
+          "③ 國曆 1 月；象徵嫦娥奔月",
+          "④ 國曆 9 月；象徵教師節敬師"
+        ],
+        answer: "① 國曆 4 月；象徵洗去過去一年的不順利並給予對方祝福",
+        explanation: "東南亞的「潑水節」（宋干節）約在每年國曆 4 月中旬舉行，人們互相潑水象徵洗去厄運、祝福新年平安順遂。"
+      },
+      {
+        id: 88,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "6. 【雅美族（達悟族）飛魚祭典】雅美族（達悟族）人配合捕撈飛魚的活動，舉行三種重要祭典：甲、飛魚收藏祭　乙、飛魚終食祭　丙、飛魚招魚祭。\n請問：這三種祭典依一年當中的時間「由先到後」排列順序為何？",
+        options: [
+          "① 丙（招魚祭） → 甲（收藏祭） → 乙（終食祭）",
+          "② 甲（收藏祭） → 乙（終食祭） → 丙（招魚祭）",
+          "③ 乙（終食祭） → 丙（招魚祭） → 甲（收藏祭）",
+          "④ 丙（招魚祭） → 乙（終食祭） → 甲（收藏祭）"
+        ],
+        answer: "① 丙（招魚祭） → 甲（收藏祭） → 乙（終食祭）",
+        explanation: "正確順序：春季先舉行「丙、飛魚招魚祭」祈求豐收 → 夏季捕撈結束舉行「甲、飛魚收藏祭」曬乾保存 → 秋季「乙、飛魚終食祭」後便不再食用飛魚，展現生態永續智慧！"
+      },
+      {
+        id: 89,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "7. 【閱讀泰雅族祖靈祭短文】尤幹是泰雅族部落的領導人，在每年八到十月小米收割後，與長老討論祖靈祭時間，祭典當天帶領族人前往祖先墓地獻上祭品、呼喚祖靈感謝保佑並祈求未來一年豐收，儀式結束後族人跨過火堆代表淨身與除穢消災。\n請問：泰雅族祖靈祭在何時舉行，主要目的是什麼？",
+        options: [
+          "① 小米收割後；感謝祖靈保佑並祈求作物豐收",
+          "② 小米播種前；祈求考試考一百分",
+          "③ 每年除夕夜；祈求開市大吉",
+          "④ 每年端午節；祈求龍舟比賽第一名"
+        ],
+        answer: "① 小米收割後；感謝祖靈保佑並祈求作物豐收",
+        explanation: "短文中明確說明泰雅族祖靈祭在「小米收割後」舉行，全體族人共同感謝祖靈一年來的保佑並祈求未來豐收。"
+      },
+      {
+        id: 90,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "8. 【社會報報：卡那卡那富族米貢祭】卡那卡那富族主要居住在高雄市那瑪夏區，每年十月左右小米收成後會舉辦「米貢祭」。傳說祖先曾挖到小矮人的地洞，小矮人沒有傷害他，還贈予小米種子與農耕技術，族人每年收成後舉辦祭典感謝小矮人。\n請問：米貢祭是由哪一族在何時舉辦，主要意義為何？",
+        options: [
+          "① 卡那卡那富族；每年十月小米收成後；感謝小矮人賜予農耕技術及小米",
+          "② 排灣族；每年五月；祈求漁獲豐收",
+          "③ 鄒族；每年二月；傳承狩獵技巧",
+          "④ 邵族；每年一月；慶祝元旦升旗"
+        ],
+        answer: "① 卡那卡那富族；每年十月小米收成後；感謝小矮人賜予農耕技術及小米",
+        explanation: "高雄市那瑪夏區的「卡那卡那富族」每年十月左右小米收成後舉辦「米貢祭」，感謝小矮人傳授農耕技術與小米種子。"
+      },
+      {
+        id: 91,
+        section: "十一、題組題",
+        type: "single",
+        imgTemplate: "img-shophouse",
+        prompt: "10. 【欣宜外公家的街屋】欣宜的外公家位在老街上，早期外公經營米店、現在舅舅經營懷舊商店。請觀察附圖中的「甲、乙、丙」三個位置，請問主要做生意的店鋪設在哪一部分，而「騎樓」又位於哪一部分？",
+        options: [
+          "① 店鋪在「乙」、騎樓在「丙」",
+          "② 店鋪在「甲」、騎樓在「乙」",
+          "③ 店鋪在「丙」、騎樓在「甲」",
+          "④ 店鋪在「甲」、騎樓在「丙」"
+        ],
+        answer: "① 店鋪在「乙」、騎樓在「丙」",
+        explanation: "觀察街屋剖面圖：「甲」是二樓居住起居空間，「乙」是一樓內部做生意的店鋪，「丙」是一樓前方供行人遮陽避雨的騎樓。"
+      },
+      {
+        id: 92,
+        section: "十一、題組題",
+        type: "single",
+        prompt: "14. 【國強的日記】國強和家人去桃園大溪的「和平老街」逛逛，看到兩旁房屋的牆面有很多華麗的雕刻，例如花瓶中插著牡丹花代表「平（瓶）安富貴」，刻著「葫蘆」代表「福祿」。\n請問：老街中房屋牆面的華麗雕刻大部分的主要目的是什麼，與下列哪一種象徵方式相同？",
+        options: [
+          "① 象徵祝福 ； 蘋果：平安（或康乃馨：媽媽）",
+          "② 門牌標示 ； 十字架：教會",
+          "③ 政府要求 ； 火鳳凰：消防隊",
+          "④ 標新立異 ； 數字110：警察局"
+        ],
+        answer: "① 象徵祝福 ； 蘋果：平安（或康乃馨：媽媽）",
+        explanation: "老街牆面雕刻以吉祥圖案「象徵祝福」，就像送蘋果象徵「平（蘋）安」、送康乃馨象徵感謝媽媽一樣！"
+      },
+      {
+        id: 93,
+        section: "十一、題組題",
+        type: "text",
+        imgTemplate: "img-bunun-calendar",
+        prompt: "15. 【布農族傳統智慧】早期布農族沒有文字，祖先會用刀子在木板上刻畫圖形符號，記載全年要做的農事與祭典，提醒族人什麼時候該做什麼事。請問這件珍貴的古文物稱為什麼？",
+        placeholder: "請輸入文物名稱（4個字）...",
+        answer: "木刻畫曆",
+        acceptKeywords: ["木刻畫曆", "畫曆", "木刻曆"],
+        explanation: "布農族祖先刻畫在木板上的圖形符號曆法稱為「木刻畫曆」，具有傳承知識與提醒農事祭典的功能。"
+      },
+
+      // ====== 十二、高層次思考題 ======
+      {
+        id: 94,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "1. 杏琳陪家人前往廟裡燒香拜拜，拿出自家準備的香和供品時，廟裡的志工卻請他們別燒香，這時全家人才發現廟裡的香爐已經撤掉，其他人都在志工的引導下改用手直接拜拜。杏琳和家人這時應該怎麼做比較適當？",
+        options: [
+          "① 堅持燒香拜拜是對神明表達虔誠的唯一辦法",
+          "② 和家人另外找一間可以燒香的廟宇拜拜",
+          "③ 遵照志工指示改用手拜拜，響應環保",
+          "④ 向廟方抗議，請求恢復香爐擺設"
+        ],
+        answer: "③ 遵照志工指示改用手拜拜，響應環保",
+        explanation: "心誠則靈！遵照廟方志工引導改用雙手合十參拜，既能向神明表達敬意，又能響應環保、減少空氣汙染。"
+      },
+      {
+        id: 95,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "2. 曉晴是一位從民國 50 年穿越時空到現代的女生，她對於現代人的生活與過往不同感到十分訝異，下列哪一項「不是」在現代生活會看到的狀況？",
+        options: [
+          "① 便利商店二十四小時營業",
+          "② 居民都是日出而作，日入而息",
+          "③ 人們會利用週休二日進行休閒活動",
+          "④ 有些居民晚上要工作值夜班"
+        ],
+        answer: "② 居民都是日出而作，日入而息",
+        explanation: "「日出而作，日入而息」是過去傳統農業社會的生活步調，現代社會因為工商業與科技發展，作息已更加多元。"
+      },
+      {
+        id: 96,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "3. 喬琳正在整理她的上課筆記，下列有關傳統作息生活的描述，她「寫錯」哪一項？",
+        options: [
+          "① 傳統漢人配合自然變化安排生活作息",
+          "② 傳統漢人主要從事科技研發",
+          "③ 原住民族配合飛魚季節，進行捕撈",
+          "④ 原住民族根據自然的運行規律，進行祭典"
+        ],
+        answer: "② 傳統漢人主要從事科技研發",
+        explanation: "傳統漢人主要從事農耕、捕魚與手工商業等傳統產業；「科技研發」是現代社會才有的產業型態。"
+      },
+      {
+        id: 97,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "4. 今年的二月二十八日，國小四年級的立恆和家人前往新竹市的二二八和平紀念公園參加「和平紀念日追思音樂會」，在音樂會的前一天，家人先向他說明了二二八事件的始末。政府訂定了這樣的一個節日，對像立恆這樣年紀小的孩子有什麼意義？",
+        options: [
+          "① 認識臺灣土地上發生的事",
+          "② 了解國家發展的歷史",
+          "③ 珍惜現在安定的生活",
+          "④ 以上皆是"
+        ],
+        answer: "④ 以上皆是",
+        explanation: "紀念和平紀念日能幫助孩子認識家鄉與臺灣歷史，進而學會珍惜得來不易的和平與安定生活。"
+      },
+      {
+        id: 98,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "5. 媽媽拿了一本農民曆，讓家人查詢各種資訊，請問下列哪一項資訊「無法」在農民曆中查到？",
+        options: [
+          "① 爺爺想查詢十二月適合種植的蔬菜",
+          "② 姑姑想查詢七月到十月適合嫁娶的日子",
+          "③ 弟弟想查詢期末評量的時間",
+          "④ 爸爸想查詢適合祭祀的日子"
+        ],
+        answer: "③ 弟弟想查詢期末評量的時間",
+        explanation: "學校期末評量日期是由各校「學校行事曆」訂定，農民曆不會記載學校考試時間。"
+      },
+      {
+        id: 99,
+        section: "十二、高層次思考題",
+        type: "single",
+        imgTemplate: "img-zongzi-boy",
+        prompt: "16. 志學手裡端著一盤熱呼呼的美食（如附圖），媽媽特別叮嚀這是用糯米做的，吃太快容易消化不良。仔細觀察食物形狀，思考志學正在過的這個傳統節慶，還有哪一種傳統習俗活動？",
+        options: ["① 領壓歲錢", "② 猜燈謎", "③ 划龍舟", "④ 放水燈"],
+        answer: "③ 划龍舟",
+        explanation: "圖中志學端著三角形的「粽子」，代表正在過「端午節」，端午節的另一項經典習俗就是「划龍舟」。"
+      },
+      {
+        id: 100,
+        section: "十二、高層次思考題",
+        type: "single",
+        prompt: "20. 南丁格爾被譽為近代護理制度的奠基人，她的生日 5 月 12 日被訂為「國際護師節」，臺灣的政府和民間也多會在這一天向所有守護民眾健康的護理人員表達感謝與敬意。根據以上敘述，國際護師節屬於哪一種節日？",
+        options: [
+          "① 各行各業的節日",
+          "② 國家重要的節日",
+          "③ 與人生不同階段相關的節日",
+          "④ 與議題相關的節日"
+        ],
+        answer: "① 各行各業的節日",
+        explanation: "國際護師節是向護理人員致敬的節日，與勞動節、教師節、警察節一樣屬於「各行各業的節日」。"
+      }
+    ];
+
+    const ORIGINAL_QUESTIONS = [...QUESTIONS];
+    let activeQuestions = [...ORIGINAL_QUESTIONS];
+
+    function shuffleQuestionDeck(seedOrder = null) {
+      if (Array.isArray(seedOrder) && seedOrder.length === ORIGINAL_QUESTIONS.length) {
+        const byId = new Map(ORIGINAL_QUESTIONS.map((item) => [item.id, item]));
+        const restored = seedOrder.map((id) => byId.get(id)).filter(Boolean);
+        if (restored.length === ORIGINAL_QUESTIONS.length) {
+          activeQuestions = restored;
+          return activeQuestions.map((item) => item.id);
+        }
+      }
+      const deck = [...ORIGINAL_QUESTIONS];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      activeQuestions = deck;
+      return activeQuestions.map((item) => item.id);
+    }
+
+    shuffleQuestionDeck();
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const palette = {
+        success: "bg-emerald-800 border-yellow-400 text-white",
+        error: "bg-rose-900 border-rose-300 text-white",
+        info: "bg-[#163A2C] border-sky-400 text-emerald-100"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-3 rounded-2xl border-2 shadow-xl text-sm sm:text-base font-bold animate-pop ${palette[type] || palette.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    let memoryGuestId = "";
+    function getOrCreateGuestId() {
+      if (memoryGuestId) return memoryGuestId;
+      try {
+        let gid = localStorage.getItem("quiz_g4_guest_id_v1") || sessionStorage.getItem("quiz_g4_guest_id_v1") || "";
+        if (!gid) {
+          gid = "pad_" + Date.now().toString(36).slice(-3).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+        }
+        try { localStorage.setItem("quiz_g4_guest_id_v1", gid); } catch (e) {}
+        try { sessionStorage.setItem("quiz_g4_guest_id_v1", gid); } catch (e) {}
+        memoryGuestId = gid;
+        return gid;
+      } catch (e) {
+        memoryGuestId = "pad_" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        return memoryGuestId;
+      }
+    }
+
+    function getAnimalAvatar(seedStr = "") {
+      const avatars = ["🦊", "🐼", "🐨", "🐸", "🐯", "🐰", "🦉", "🐧", "🐶", "🐱", "🦁", "🐹"];
+      let hash = 0;
+      const s = String(seedStr || "default");
+      for (let i = 0; i < s.length; i++) {
+        hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+      }
+      return avatars[hash % avatars.length];
+    }
+
+    function loadSavedStudentProfile(fallbackShortCode) {
+      try {
+        const savedSeat = (localStorage.getItem("quiz_g4_student_seat_v1") || sessionStorage.getItem("quiz_g4_student_seat_v1") || "").trim();
+        const savedName = (localStorage.getItem("quiz_g4_student_name_v1") || sessionStorage.getItem("quiz_g4_student_name_v1") || "").trim();
+        return {
+          seat: savedSeat,
+          name: savedName || `平板#${fallbackShortCode}`
+        };
+      } catch (e) {
+        return {
+          seat: "",
+          name: `平板#${fallbackShortCode}`
+        };
+      }
+    }
+
+    function saveStudentProfileToStorage(seat, name) {
+      const cleanSeat = String(seat || "").trim();
+      const cleanName = String(name || "").trim();
+      try {
+        localStorage.setItem("quiz_g4_student_seat_v1", cleanSeat);
+        localStorage.setItem("quiz_g4_student_name_v1", cleanName);
+      } catch (e) {}
+      try {
+        sessionStorage.setItem("quiz_g4_student_seat_v1", cleanSeat);
+        sessionStorage.setItem("quiz_g4_student_name_v1", cleanName);
+      } catch (e) {}
+    }
+
+    function persistStudentBackup(pin, studentId, seat, name, answers) {
+      try {
+        const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "4826";
+        const key = `quiz_g4_student_backup_${safePin}_${studentId}`;
+        localStorage.setItem(key, JSON.stringify({
+          pin: safePin,
+          studentId,
+          seat: String(seat || "").trim(),
+          name: String(name || "").trim(),
+          answers: answers || {},
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function loadStudentBackup(pin, studentId) {
+      try {
+        const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "4826";
+        const raw = localStorage.getItem(`quiz_g4_student_backup_${safePin}_${studentId}`);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function formatStudentLabel(seat, name, fallbackShortCode) {
+      const cleanSeat = String(seat || "").trim();
+      const cleanName = String(name || "").trim() || `平板#${fallbackShortCode}`;
+      if (cleanSeat) {
+        return `${cleanSeat}號 ${cleanName}`;
+      }
+      return cleanName;
+    }
+
+    const state = {
+      role: "landing",
+      roomPin: "",
+      studentId: "",
+      studentSeat: "",
+      studentName: "",
+      profileConfirmed: false,
+      currentIndex: 0,
+      questionStartedAt: Date.now(),
+      revealed: false,
+      finished: false,
+      students: {},
+      draftMulti: [],
+      draftOrder: [],
+      draftText: "",
+      showStudentModal: false,
+      showQrModal: false,
+      customBaseUrl: "",
+      sectionFilter: "ALL",
+      syncStatus: "就緒",
+      soundEnabled: true,
+      quizStarted: false
+    };
+
+    let syncChannel = null;
+    let ntfyEventSource = null;
+    let heartbeatTimer = null;
+    let presenceWatchdogTimer = null;
+    let audioCtx = null;
+    let deferredRenderTimer = null;
+    let livePanelThrottleTimer = null;
+    let lastLivePanelHash = "";
+    let isSpeakingQuestion = false;
+    const processedEventIds = new Set();
+    const OFFLINE_THRESHOLD_MS = 20000;
+    const REMOVE_GHOST_THRESHOLD_MS = 45000;
+
+    function isStudentQuestionLocked(question = activeQuestions[state.currentIndex]) {
+      if (!question) return true;
+      if (state.revealed || state.finished) return true;
+      const myRecord = state.students[state.studentId] || { answers: {} };
+      return Boolean(myRecord.answers && myRecord.answers[question.id] !== undefined);
+    }
+
+    function stopSpeakingQuestion(shouldRender = false) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+      isSpeakingQuestion = false;
+      if (shouldRender) {
+        render();
+      }
+    }
+
+    function speakCurrentQuestion(question) {
+      if (!question) return;
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        showToast("⚠️ 目前的瀏覽器不支援語音朗讀功能", "error");
+        return;
+      }
+
+      if (isSpeakingQuestion) {
+        stopSpeakingQuestion(true);
+        return;
+      }
+
+      stopSpeakingQuestion(false);
+
+      const parts = [
+        `第 ${state.currentIndex + 1} 題，${question.section || ""}。`,
+        String(question.prompt || "").replace(/\n+/g, "，")
+      ];
+
+      if (Array.isArray(question.options) && question.options.length > 0 && question.type !== "order") {
+        parts.push("選項有：" + question.options.join("；"));
+      }
+
+      const utterance = new SpeechSynthesisUtterance(parts.join(" "));
+      utterance.lang = "zh-TW";
+      utterance.rate = 0.95;
+      utterance.pitch = 1.0;
+
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        const zhVoice = voices.find((v) => /zh[-_](TW|HK|CN)/i.test(v.lang || "") || /Chinese|Taiwan|Hsin-Yi|Mei-Jia/i.test(v.name || ""));
+        if (zhVoice) {
+          utterance.voice = zhVoice;
+        }
+      } catch (e) {}
+
+      utterance.onstart = () => {
+        isSpeakingQuestion = true;
+        render();
+      };
+      utterance.onend = () => {
+        isSpeakingQuestion = false;
+        render();
+      };
+      utterance.onerror = () => {
+        isSpeakingQuestion = false;
+        render();
+      };
+
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        isSpeakingQuestion = false;
+        render();
+        showToast("⚠️ 語音朗讀啟動失敗，請再試一次", "error");
+      }
+    }
+
+    function isUserTypingInInput() {
+      if (state.role === "teacher" && state.showQrModal) {
+        return true;
+      }
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = (active.tagName || "").toUpperCase();
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+
+    function ensureAudioContext() {
+      if (!state.soundEnabled) return null;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playToneNote(ctx, freq, startOffset, duration, type = "sine", peakGain = 0.2) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(peakGain, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    }
+
+    function playSubmitSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      playToneNote(ctx, 523.25, 0, 0.09, "triangle", 0.16);
+      playToneNote(ctx, 659.25, 0.08, 0.12, "triangle", 0.16);
+    }
+
+    function playRevealDingSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      playToneNote(ctx, 1046.5, 0, 0.12, "sine", 0.24);
+      playToneNote(ctx, 1318.5, 0.11, 0.36, "triangle", 0.26);
+    }
+
+    function playPodiumFanfareSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      playToneNote(ctx, 523.25, 0.0, 0.14, "triangle", 0.2);
+      playToneNote(ctx, 659.25, 0.14, 0.14, "triangle", 0.2);
+      playToneNote(ctx, 783.99, 0.28, 0.14, "triangle", 0.2);
+      playToneNote(ctx, 1046.5, 0.42, 0.24, "sine", 0.24);
+      playToneNote(ctx, 783.99, 0.68, 0.13, "triangle", 0.18);
+      playToneNote(ctx, 1046.5, 0.82, 0.42, "sine", 0.25);
+    }
+
+    function toggleSoundSetting() {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        ensureAudioContext();
+      }
+      render();
+      if (state.soundEnabled) {
+        playSubmitSound();
+        showToast("🔊 音效已開啟", "success");
+      } else {
+        showToast("🔇 音效已靜音", "info");
+      }
+    }
+
+    function getRoomTopic(pin) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "4826";
+      return `dchps-quiz-4th-${safePin}`;
+    }
+
+    function sendRoomMessage(pin, payload) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "4826";
+      const msg = {
+        ...payload,
+        pin: safePin,
+        eventId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ts: Date.now()
+      };
+      processedEventIds.add(msg.eventId);
+
+      try {
+        if (syncChannel) {
+          syncChannel.postMessage(msg);
+        }
+      } catch (e) {}
+
+      try {
+        localStorage.setItem(`quiz_room_msg_${safePin}`, JSON.stringify(msg));
+      } catch (e) {}
+
+      const topic = getRoomTopic(safePin);
+      fetch(`https://ntfy.sh/${topic}`, {
+        method: "POST",
+        cache: "no-store",
+        body: JSON.stringify(msg)
+      }).catch(() => {});
+    }
+
+    function broadcastFullRoster(pin) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : (state.roomPin || "4826");
+      const rosterPayload = {};
+      Object.entries(state.students || {}).forEach(([sid, info]) => {
+        if (!info) return;
+        rosterPayload[sid] = {
+          seat: info.seat || "",
+          name: info.name || `平板#${sid.slice(-4)}`,
+          online: info.online !== false,
+          lastSeen: info.lastSeen || Date.now(),
+          answers: info.answers || {}
+        };
+      });
+      if (Object.keys(rosterPayload).length === 0) return;
+      sendRoomMessage(safePin, {
+        type: "roster_sync",
+        senderRole: state.role,
+        students: rosterPayload
+      });
+    }
+
+    function pruneOfflineStudents() {
+      const now = Date.now();
+      let changed = false;
+      Object.entries(state.students || {}).forEach(([sid, info]) => {
+        if (!info || sid === state.studentId) return;
+        const lastSeen = info.lastSeen || 0;
+        const elapsed = now - lastSeen;
+        if (info.online !== false && elapsed > OFFLINE_THRESHOLD_MS) {
+          info.online = false;
+          changed = true;
+        }
+        const hasAnswers = info.answers && Object.keys(info.answers).length > 0;
+        if (!hasAnswers && elapsed > REMOVE_GHOST_THRESHOLD_MS) {
+          delete state.students[sid];
+          changed = true;
+        }
+      });
+      if (changed) {
+        scheduleSafeRender();
+      }
+    }
+
+    function syncStudentPresence(isJoin = false) {
+      if (state.role !== "student" || !state.studentId) return;
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "4826";
+      const myRecord = state.students[state.studentId] || { answers: {} };
+      myRecord.seat = state.studentSeat;
+      myRecord.name = state.studentName;
+      myRecord.online = true;
+      myRecord.lastSeen = Date.now();
+      state.students[state.studentId] = myRecord;
+
+      sendRoomMessage(activePin, {
+        type: isJoin ? "student_join" : "student_heartbeat",
+        studentId: state.studentId,
+        seat: state.studentSeat,
+        name: state.studentName,
+        allAnswers: myRecord.answers || {}
+      });
+
+      if (isJoin) {
+        sendRoomMessage(activePin, {
+          type: "teacher_sync_request",
+          studentId: state.studentId
+        });
+        broadcastFullRoster(activePin);
+      }
+    }
+
+    function mergeStudentAnswers(existingAnswers = {}, incomingAnswers = {}) {
+      const merged = { ...existingAnswers };
+      Object.entries(incomingAnswers || {}).forEach(([qId, entry]) => {
+        if (!entry) return;
+        const prev = merged[qId];
+        if (!prev || (entry.submittedAt || 0) >= (prev.submittedAt || 0)) {
+          merged[qId] = entry;
+        }
+      });
+      return merged;
+    }
+
+    function handleIncomingRoomMessage(msg) {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.eventId && processedEventIds.has(msg.eventId)) return;
+      if (msg.eventId) {
+        processedEventIds.add(msg.eventId);
+        if (processedEventIds.size > 500) {
+          const firstKey = processedEventIds.values().next().value;
+          processedEventIds.delete(firstKey);
+        }
+      }
+
+      const activePin = /^\d{4}$/.test(state.roomPin) ? state.roomPin : "4826";
+      if (msg.pin && msg.pin !== activePin) return;
+
+      if (msg.type === "roster_sync") {
+        if (!msg.students || typeof msg.students !== "object") return;
+        if (state.role !== "student" && state.role !== "teacher") return;
+        const nextStudents = { ...(state.students || {}) };
+        let hasChanges = false;
+        Object.entries(msg.students).forEach(([sid, info]) => {
+          if (!info) return;
+          const prev = nextStudents[sid] || { answers: {} };
+          const incomingLastSeen = info.lastSeen || 0;
+          const prevLastSeen = prev.lastSeen || 0;
+          const isNewer = !nextStudents[sid] || incomingLastSeen >= prevLastSeen;
+          if (!nextStudents[sid] || isNewer) {
+            hasChanges = true;
+          }
+          nextStudents[sid] = {
+            seat: info.seat !== undefined && info.seat !== "" ? info.seat : (prev.seat || ""),
+            name: info.name || prev.name || `平板#${sid.slice(-4)}`,
+            online: isNewer ? info.online !== false : (prev.online !== false),
+            lastSeen: Math.max(incomingLastSeen, prevLastSeen, Date.now() - 3000),
+            answers: mergeStudentAnswers(prev.answers, info.answers)
+          };
+        });
+        if (state.role === "student" && state.studentId) {
+          const myLocal = nextStudents[state.studentId] || {
+            seat: state.studentSeat,
+            name: state.studentName,
+            answers: {}
+          };
+          nextStudents[state.studentId] = {
+            ...myLocal,
+            seat: state.studentSeat || myLocal.seat,
+            name: state.studentName || myLocal.name,
+            online: true,
+            lastSeen: Date.now(),
+            answers: mergeStudentAnswers(nextStudents[state.studentId]?.answers, myLocal.answers)
+          };
+        }
+        state.students = nextStudents;
+        if (hasChanges) {
+          scheduleSafeRender();
+        }
+      } else if (msg.type === "student_join" || msg.type === "student_heartbeat") {
+        if (!msg.studentId) return;
+        const prev = state.students[msg.studentId] || { answers: {} };
+        const mergedAnswers = mergeStudentAnswers(prev.answers, msg.allAnswers);
+        state.students[msg.studentId] = {
+          seat: msg.seat !== undefined ? msg.seat : (prev.seat ?? ""),
+          name: msg.name || prev.name || `平板#${msg.studentId.slice(-4)}`,
+          online: true,
+          lastSeen: Date.now(),
+          answers: mergedAnswers
+        };
+        if (state.role === "teacher") {
+          if (msg.type === "student_join") {
+            broadcastFullRoster(activePin);
+          }
+          scheduleSafeRender();
+        } else if (state.role === "student" && msg.studentId !== state.studentId) {
+          if (msg.type === "student_join" && Object.keys(state.students).length > 1) {
+            setTimeout(() => {
+              if (state.role === "student") broadcastFullRoster(activePin);
+            }, 350 + Math.floor(Math.random() * 500));
+          }
+          scheduleSafeRender();
+        }
+      } else if (msg.type === "student_answer") {
+        if (!msg.studentId || !msg.questionId) return;
+        const prev = state.students[msg.studentId] || {
+          seat: msg.seat !== undefined ? msg.seat : "",
+          name: msg.name || `平板#${msg.studentId.slice(-4)}`,
+          online: true,
+          answers: {}
+        };
+        const updatedAnswers = mergeStudentAnswers(prev.answers, msg.allAnswers);
+        if (msg.answerEntry) {
+          updatedAnswers[msg.questionId] = msg.answerEntry;
+        }
+        state.students[msg.studentId] = {
+          ...prev,
+          seat: msg.seat !== undefined ? msg.seat : prev.seat,
+          name: msg.name || prev.name,
+          online: true,
+          lastSeen: Date.now(),
+          answers: updatedAnswers
+        };
+        if (state.role === "teacher" || (state.role === "student" && msg.studentId !== state.studentId)) {
+          scheduleSafeRender();
+        }
+      } else if (msg.type === "teacher_state") {
+        const prevIdx = state.currentIndex;
+        const prevRev = state.revealed;
+        const prevFin = state.finished;
+        const prevStarted = state.quizStarted;
+
+        let changed = false;
+        if (Array.isArray(msg.questionOrder) && msg.questionOrder.length === ORIGINAL_QUESTIONS.length) {
+          const currentOrder = activeQuestions.map((item) => item.id);
+          const isSameOrder =
+            currentOrder.length === msg.questionOrder.length &&
+            currentOrder.every((id, i) => id === msg.questionOrder[i]);
+          if (!isSameOrder) {
+            shuffleQuestionDeck(msg.questionOrder);
+            changed = true;
+          }
+        }
+        if (typeof msg.quizStarted === "boolean" && msg.quizStarted !== prevStarted) {
+          state.quizStarted = msg.quizStarted;
+          if (msg.quizStarted) {
+            state.questionStartedAt = Date.now();
+          }
+          changed = true;
+        }
+        if (typeof msg.currentIndex === "number" && msg.currentIndex !== prevIdx) {
+          state.currentIndex = msg.currentIndex;
+          state.questionStartedAt = Date.now();
+          state.draftMulti = [];
+          state.draftOrder = [];
+          state.draftText = "";
+          changed = true;
+        }
+        if (typeof msg.revealed === "boolean" && msg.revealed !== prevRev) {
+          state.revealed = msg.revealed;
+          changed = true;
+        }
+        if (typeof msg.finished === "boolean" && msg.finished !== prevFin) {
+          state.finished = msg.finished;
+          changed = true;
+        }
+
+        if (state.role === "student" && changed) {
+          render();
+        }
+      } else if (msg.type === "teacher_sync_request") {
+        if (state.role === "teacher") {
+          sendRoomMessage(activePin, {
+            type: "teacher_state",
+            questionOrder: activeQuestions.map((item) => item.id),
+            quizStarted: state.quizStarted,
+            currentIndex: state.currentIndex,
+            revealed: state.revealed,
+            finished: state.finished
+          });
+          broadcastFullRoster(activePin);
+        } else if (state.role === "student" && msg.studentId && msg.studentId !== state.studentId) {
+          setTimeout(() => {
+            if (state.role === "student") {
+              syncStudentPresence(false);
+              broadcastFullRoster(activePin);
+            }
+          }, 250 + Math.floor(Math.random() * 600));
+        }
+      }
+    }
+
+    function connectRoomChannel(pin) {
+      const safePin = /^\d{4}$/.test(String(pin || "").trim()) ? String(pin).trim() : "4826";
+      try {
+        if (syncChannel) {
+          syncChannel.close();
+          syncChannel = null;
+        }
+      } catch (e) {}
+
+      try {
+        if (typeof BroadcastChannel === "function") {
+          syncChannel = new BroadcastChannel(`dchps_quiz_bc_4th_${safePin}`);
+          syncChannel.onmessage = (ev) => handleIncomingRoomMessage(ev.data);
+        }
+      } catch (e) {}
+
+      try {
+        if (ntfyEventSource) {
+          ntfyEventSource.close();
+          ntfyEventSource = null;
+        }
+      } catch (e) {}
+
+      try {
+        const topic = getRoomTopic(safePin);
+        ntfyEventSource = new EventSource(`https://ntfy.sh/${topic}/sse?since=10m`);
+        ntfyEventSource.onopen = () => {
+          state.syncStatus = "已連線";
+        };
+        ntfyEventSource.onmessage = (ev) => {
+          try {
+            const outer = JSON.parse(ev.data);
+            if (outer && outer.event === "message" && outer.message) {
+              const inner = JSON.parse(outer.message);
+              handleIncomingRoomMessage(inner);
+            }
+          } catch (err) {}
+        };
+        ntfyEventSource.onerror = () => {
+          state.syncStatus = "自動重連中";
+        };
+      } catch (e) {
+        state.syncStatus = "本機模式";
+      }
+
+      if (presenceWatchdogTimer) {
+        clearInterval(presenceWatchdogTimer);
+      }
+      presenceWatchdogTimer = setInterval(pruneOfflineStudents, 5000);
+
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+      }
+      heartbeatTimer = setInterval(() => {
+        if (state.role === "student" && state.studentId) {
+          syncStudentPresence(false);
+        }
+      }, 8000);
+    }
+
+    // 局部無閃爍更新（加入節流合併與內容比對，避免多台平板同時登入送出時大螢幕連續跳閃）
+    function updateLivePanelsWithoutFlicker() {
+      if (state.role === "teacher") {
+        const q = activeQuestions[state.currentIndex];
+        const leaderboard = getLeaderboard();
+        const onlineCount = leaderboard.filter((s) => s.online).length;
+        const answeredCurrentCount = q
+          ? leaderboard.filter((s) => state.students[s.id]?.answers?.[q.id] !== undefined).length
+          : 0;
+
+        // 產生精簡快照指紋：只有名單、連線狀態或分數真正改變時才更新 DOM
+        const currentHash = JSON.stringify({
+          qId: q ? q.id : 0,
+          rev: state.revealed,
+          onlineCount,
+          answeredCurrentCount,
+          list: leaderboard.map((s) => [
+            s.id,
+            s.displayName,
+            s.online,
+            s.totalPoints,
+            s.correctCount,
+            q ? Boolean(state.students[s.id]?.answers?.[q.id]) : false
+          ])
+        });
+
+        if (currentHash === lastLivePanelHash) {
+          return true;
+        }
+        lastLivePanelHash = currentHash;
+
+        const qrBtnCount = document.getElementById("teacher-qr-online-count");
+        if (qrBtnCount && qrBtnCount.textContent !== `${onlineCount}人連線`) {
+          qrBtnCount.textContent = `${onlineCount}人連線`;
+        }
+
+        const qAnsweredBadge = document.getElementById("teacher-q-answered-badge");
+        const nextAnsweredText = `已作答：${answeredCurrentCount} / ${leaderboard.length}`;
+        if (qAnsweredBadge && qAnsweredBadge.textContent !== nextAnsweredText) {
+          qAnsweredBadge.textContent = nextAnsweredText;
+        }
+
+        const lbBadge = document.getElementById("teacher-lb-answered-badge");
+        const nextLbText = `本題已答：${answeredCurrentCount} / ${leaderboard.length}`;
+        if (lbBadge && lbBadge.textContent !== nextLbText) {
+          lbBadge.textContent = nextLbText;
+        }
+
+        const lbBody = document.getElementById("teacher-leaderboard-body");
+        if (lbBody && q) {
+          lbBody.innerHTML = renderTeacherLeaderboardInner(leaderboard, q);
+        }
+        return true;
+      }
+
+      if (state.role === "student") {
+        const syncEl = document.getElementById("student-header-sync");
+        if (syncEl && syncEl.textContent !== state.syncStatus) {
+          syncEl.textContent = state.syncStatus;
+        }
+
+        const onlineEl = document.getElementById("student-waiting-online-count");
+        const countStr = String(Object.keys(state.students || {}).length);
+        if (onlineEl && onlineEl.textContent !== countStr) {
+          onlineEl.textContent = countStr;
+        }
+        return true;
+      }
+
+      return false;
+    }
+
+    function scheduleSafeRender() {
+      if (deferredRenderTimer) {
+        clearTimeout(deferredRenderTimer);
+        deferredRenderTimer = null;
+      }
+      // 教師端與學生端在線狀態更新：採用 350ms 節流合併，多台平板同時登入/改名/送出只會平滑更新一次
+      if (state.role === "teacher" || state.role === "student") {
+        if (!livePanelThrottleTimer) {
+          livePanelThrottleTimer = setTimeout(() => {
+            livePanelThrottleTimer = null;
+            updateLivePanelsWithoutFlicker();
+          }, 350);
+        }
+        return;
+      }
+      if (isUserTypingInInput()) {
+        deferredRenderTimer = setTimeout(() => {
+          deferredRenderTimer = null;
+          scheduleSafeRender();
+        }, 450);
+        return;
+      }
+      render();
+    }
+// ... existing code ... -->
+    function render() {
+      const app = document.getElementById("app");
+      if (!app) return;
+      lastLivePanelHash = "";
+
+      if (state.role === "landing") {
+        app.innerHTML = renderLanding();
+        return;
+      }
+
+      if (state.role === "teacher") {
+        app.innerHTML = renderTeacherView();
+        setTimeout(() => renderTeacherQrCodes(), 0);
+        return;
+      }
+
+      if (state.role === "student") {
+        app.innerHTML = renderStudentView();
+        return;
+      }
+    }
+
+    function renderLanding() {
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 max-w-4xl mx-auto w-full animate-pop">
+          <div class="text-center mb-6 sm:mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-900/80 border border-yellow-400/50 text-yellow-300 text-xs sm:text-sm font-bold mb-3 shadow">
+              <span>🌿 護眼黑板綠底大螢幕版</span>
+              <span>•</span>
+              <span>即時互動測驗</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow mb-2">
+              國小四年級社會科互動測驗
+            </h1>
+            <p class="text-emerald-200 text-sm sm:text-lg font-medium">
+              家鄉的傳統節慶、信仰與老街文化（共 ${activeQuestions.length} 題）
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+            <!-- 老師建立教室卡片 -->
+            <div class="bg-[#245945] border-2 border-yellow-400/60 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-xl bg-yellow-400 text-emerald-950 font-black text-xs sm:text-sm">投影大螢幕端</span>
+                  <span class="text-2xl">🖥️</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-white mb-2">老師建立互動教室</h2>
+                <p class="text-emerald-100 text-sm leading-relaxed mb-5">
+                  產生 4 位數教室 PIN 碼與掃碼 QR Code，大螢幕即時顯示全班作答進度、題目解析與榮譽排行榜。
+                </p>
+              </div>
+              <div class="flex flex-col gap-3">
+                <button onclick="startTeacherRoom(false)" class="w-full py-3.5 px-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 active:scale-[0.99] text-emerald-950 font-black text-base sm:text-lg shadow-lg transition cursor-pointer">
+                  🚀 建立教室（隨機抽題順序）
+                </button>
+                <button onclick="startTeacherRoom(true)" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-400/40 text-emerald-100 font-bold text-sm transition cursor-pointer">
+                  📋 依題庫原順序開始（第 1～${activeQuestions.length} 題）
+                </button>
+              </div>
+            </div>
+
+            <!-- 學生平板登入卡片 -->
+            <div class="bg-[#245945] border-2 border-sky-400/60 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-black text-xs sm:text-sm">學生平板 / 手機端</span>
+                  <span class="text-2xl">📱</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-white mb-4">小朋友加入測驗</h2>
+
+                <div class="space-y-3 mb-5">
+                  <div>
+                    <label class="block text-xs font-bold text-emerald-200 mb-1">教室 4 位數 PIN 碼</label>
+                    <input id="join-pin-input" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(state.roomPin)}"
+                      placeholder="輸入老師螢幕上的 4 位數 PIN"
+                      class="w-full px-4 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 focus:border-yellow-400 focus:outline-none text-white font-black text-lg tracking-widest text-center" />
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-xs font-bold text-emerald-200 mb-1">座號</label>
+                      <input id="join-seat-input" type="text" inputmode="numeric" maxlength="3" value="${escapeHtml(state.studentSeat)}"
+                        placeholder="如 05"
+                        class="w-full px-3 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 focus:border-sky-400 focus:outline-none text-white font-bold text-base text-center" />
+                    </div>
+                    <div class="col-span-2">
+                      <label class="block text-xs font-bold text-emerald-200 mb-1">姓名</label>
+                      <input id="join-name-input" type="text" maxlength="12" value="${escapeHtml(state.studentName)}"
+                        placeholder="請輸入姓名"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#143528] border-2 border-emerald-400/40 focus:border-sky-400 focus:outline-none text-white font-bold text-base" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="joinStudentRoomFromForm()" class="w-full py-3.5 px-5 rounded-2xl bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 font-black text-base sm:text-lg shadow-lg transition cursor-pointer">
+                ✨ 進入教室開始作答
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getQuestionTemplateHtml(q) {
+      if (!q || !q.imgTemplate) return "";
+      const tpl = document.getElementById(q.imgTemplate);
+      return tpl ? tpl.innerHTML : "";
+    }
+
+    function getLeaderboard() {
+      const list = Object.entries(state.students || {}).map(([id, info]) => {
+        const answers = info.answers || {};
+        let totalPoints = 0;
+        let correctCount = 0;
+        Object.values(answers).forEach((ans) => {
+          if (ans && ans.isCorrect) {
+            correctCount += 1;
+            totalPoints += ans.points || 100;
+          }
+        });
+        return {
+          id,
+          seat: info.seat || "",
+          name: info.name || `平板#${id.slice(-4)}`,
+          displayName: formatStudentLabel(info.seat, info.name, id.slice(-4)),
+          avatar: getAnimalAvatar(id),
+          online: info.online !== false,
+          totalPoints,
+          correctCount,
+          answeredCount: Object.keys(answers).length
+        };
+      });
+      list.sort((a, b) => b.totalPoints - a.totalPoints || b.correctCount - a.correctCount || a.displayName.localeCompare(b.displayName, "zh-Hant"));
+      return list;
+    }
+
+    function renderTeacherLeaderboardInner(leaderboard, currentQ) {
+      if (!leaderboard || leaderboard.length === 0) {
+        return `
+          <div class="text-center py-8 px-3 text-emerald-200/80 text-sm">
+            <div class="text-3xl mb-2">📱</div>
+            <div class="font-bold">等待小朋友掃碼或輸入 PIN 碼加入...</div>
+          </div>
+        `;
+      }
+      return leaderboard.map((s, idx) => {
+        const hasAnsweredCurrent = currentQ && state.students[s.id]?.answers?.[currentQ.id] !== undefined;
+        const currentAnsObj = currentQ ? state.students[s.id]?.answers?.[currentQ.id] : null;
+        const rankBadge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        let statusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">思考中</span>`;
+        if (hasAnsweredCurrent) {
+          if (state.revealed) {
+            statusPill = currentAnsObj.isCorrect
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400">✔ 答對</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-400">✘ 再加油</span>`;
+          } else {
+            statusPill = `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/50">已送出</span>`;
+          }
+        }
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#163A2C] border ${hasAnsweredCurrent ? "border-sky-400/50" : "border-emerald-700/40"}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 text-center font-black text-sm ${idx < 3 ? "text-yellow-300" : "text-emerald-300"}">${rankBadge}</span>
+              <span class="text-lg shrink-0">${s.avatar}</span>
+              <div class="truncate">
+                <div class="font-bold text-sm text-white truncate flex items-center gap-1.5">
+                  <span class="inline-block w-2 h-2 rounded-full ${s.online ? "bg-emerald-400" : "bg-slate-500"}"></span>
+                  <span class="truncate">${escapeHtml(s.displayName)}</span>
+                </div>
+                <div class="text-[11px] text-emerald-300">答對 ${s.correctCount} 題</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${statusPill}
+              <span class="font-black text-sm text-yellow-300 min-w-[46px] text-right">${s.totalPoints}分</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTeacherView() {
+      const q = activeQuestions[state.currentIndex] || activeQuestions[0];
+      const leaderboard = getLeaderboard();
+      const onlineCount = leaderboard.filter((s) => s.online).length;
+      const answeredCurrentCount = q
+        ? leaderboard.filter((s) => state.students[s.id]?.answers?.[q.id] !== undefined).length
+        : 0;
+
+      if (state.finished) {
+        const top3 = leaderboard.slice(0, 3);
+        return `
+          <div class="flex-1 flex flex-col p-4 sm:p-6 max-w-6xl mx-auto w-full">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-[#163A2C] border border-emerald-500/40 rounded-2xl px-4 py-3 mb-6">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-yellow-400 text-emerald-950 font-black text-sm">教室 PIN：${state.roomPin}</span>
+                <span class="font-black text-lg text-white">🏆 測驗結算榮譽榜</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="restartQuizFromTeacher()" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-sm cursor-pointer">🔄 重新開始測驗</button>
+                <button onclick="exitToLanding()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">🏠 返回首頁</button>
+              </div>
+            </div>
+
+            <div class="bg-[#245945] border-2 border-yellow-400/60 rounded-3xl p-6 sm:p-8 shadow-2xl text-center mb-6">
+              <h2 class="text-2xl sm:text-4xl font-black text-yellow-300 mb-6">🎉 恭喜所有完成挑戰的小小社會達人！</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-6">
+                ${[1, 0, 2].map((rankIdx) => {
+                  const student = top3[rankIdx];
+                  if (!student) return `<div class="hidden sm:block"></div>`;
+                  const medals = ["🥇 第一名", "🥈 第二名", "🥉 第三名"];
+                  const heights = ["sm:py-8 border-yellow-400 bg-[#184232]", "sm:py-6 border-slate-300 bg-[#1B4938]", "sm:py-5 border-amber-500 bg-[#1B4938]"];
+                  return `
+                    <div class="rounded-2xl border-2 p-5 ${heights[rankIdx]} shadow-xl animate-podium flex flex-col items-center justify-center">
+                      <div class="text-sm font-black text-yellow-300 mb-1">${medals[rankIdx]}</div>
+                      <div class="text-4xl mb-2">${student.avatar}</div>
+                      <div class="text-lg font-black text-white mb-1">${escapeHtml(student.displayName)}</div>
+                      <div class="text-2xl font-black text-yellow-300">${student.totalPoints} 分</div>
+                      <div class="text-xs text-emerald-200 mt-1">答對 ${student.correctCount} 題</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="max-w-2xl mx-auto space-y-2 text-left">
+                ${leaderboard.map((s, idx) => `
+                  <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#163A2C] border border-emerald-600/40">
+                    <div class="flex items-center gap-3">
+                      <span class="font-black text-yellow-300 w-8">#${idx + 1}</span>
+                      <span class="text-xl">${s.avatar}</span>
+                      <span class="font-bold text-white">${escapeHtml(s.displayName)}</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                      <span class="text-xs text-emerald-200">答對 ${s.correctCount} 題</span>
+                      <span class="font-black text-yellow-300">${s.totalPoints} 分</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const imgHtml = getQuestionTemplateHtml(q);
+
+      return `
+        <div class="flex-1 flex flex-col p-3 sm:p-5 max-w-[1440px] mx-auto w-full gap-3 sm:gap-4">
+          <!-- 頂部控制列 -->
+          <header class="bg-[#163A2C] border border-emerald-500/40 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <button onclick="exitToLanding()" class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold text-xs sm:text-sm cursor-pointer">🏠 首頁</button>
+              <div class="px-3.5 py-1.5 rounded-xl bg-yellow-400 text-emerald-950 font-black text-sm sm:text-lg tracking-wider shadow">
+                教室 PIN：${state.roomPin}
+              </div>
+              <button onclick="toggleQrModal(true)" class="px-3 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shadow">
+                <span>📱 掃碼加入</span>
+                <span id="teacher-qr-online-count" class="px-2 py-0.5 rounded-full bg-slate-950 text-sky-300 text-xs">${onlineCount}人連線</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-[#245945] border border-emerald-400/30 text-yellow-300 font-black text-xs sm:text-sm">
+                第 ${state.currentIndex + 1} / ${activeQuestions.length} 題
+              </span>
+              <span id="teacher-q-answered-badge" class="px-3 py-1.5 rounded-xl bg-[#245945] border border-sky-400/30 text-sky-200 font-bold text-xs sm:text-sm">
+                已作答：${answeredCurrentCount} / ${leaderboard.length}
+              </span>
+              <button onclick="speakCurrentQuestion(activeQuestions[state.currentIndex])" class="px-3 py-1.5 rounded-xl ${isSpeakingQuestion ? "bg-amber-400 text-emerald-950" : "bg-emerald-800 hover:bg-emerald-700 text-white"} font-bold text-xs sm:text-sm cursor-pointer">
+                ${isSpeakingQuestion ? "⏹ 停止朗讀" : "🔊 朗讀題目"}
+              </button>
+              <button onclick="toggleSoundSetting()" class="px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer" title="切換音效">
+                ${state.soundEnabled ? "🔔" : "🔇"}
+              </button>
+            </div>
+          </header>
+
+          <!-- 主內容區：左側題目大螢幕 + 右側即時排行榜與小掃碼卡 -->
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- 左側主題目區 -->
+            <div class="lg:col-span-8 bg-[#245945] border-2 border-emerald-400/40 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col justify-between min-h-[420px]">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-xl bg-emerald-950/80 border border-yellow-400/40 text-yellow-300 font-black text-xs sm:text-sm">
+                    ${escapeHtml(q.section)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-sky-950/70 text-sky-300 font-bold text-xs">
+                    ${q.type === "tf" ? "是非題" : q.type === "multi" ? "複選題" : q.type === "order" ? "順序排列題" : q.type === "text" ? "填充／問答題" : "單選題"}
+                  </span>
+                </div>
+
+                <div class="text-lg sm:text-2xl lg:text-[26px] font-bold text-white leading-relaxed whitespace-pre-line mb-4">
+                  ${escapeHtml(q.prompt)}
+                </div>
+
+                ${imgHtml ? `<div class="mb-4">${imgHtml}</div>` : ""}
+
+                <!-- 選項展示區 -->
+                ${renderTeacherOptionsArea(q)}
+
+                <!-- 公布答案與解析區 -->
+                ${state.revealed ? `
+                  <div class="mt-5 p-4 rounded-2xl bg-[#143528] border-2 border-yellow-400 shadow-lg">
+                    <div class="flex items-center gap-2 text-yellow-300 font-black text-base sm:text-lg mb-1">
+                      <span>💡 正確答案：</span>
+                      <span>${escapeHtml(Array.isArray(q.answer) ? q.answer.join(" → ") : q.answer)}</span>
+                    </div>
+                    <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+                      ${escapeHtml(q.explanation || "")}
+                    </p>
+                  </div>
+                ` : ""}
+              </div>
+
+              <!-- 底部操作按鈕列 -->
+              <div class="mt-6 pt-4 border-t border-emerald-400/30 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <button onclick="teacherPrevQuestion()" ${state.currentIndex === 0 ? "disabled" : ""}
+                    class="px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 disabled:opacity-40 text-white font-bold text-sm sm:text-base cursor-pointer">
+                    ⬅️ 上一題
+                  </button>
+                  <select onchange="teacherJumpQuestion(this.value)" class="px-3 py-2.5 rounded-xl bg-[#163A2C] border border-emerald-400/40 text-white font-bold text-xs sm:text-sm focus:outline-none">
+                    ${activeQuestions.map((item, idx) => `
+                      <option value="${idx}" ${idx === state.currentIndex ? "selected" : ""}>第 ${idx + 1} 題（${item.section.slice(0, 5)}）</option>
+                    `).join("")}
+                  </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  ${!state.quizStarted ? `
+                    <button onclick="teacherStartQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-black text-sm sm:text-base shadow-lg cursor-pointer">
+                      ▶️ 開放學生作答本題
+                    </button>
+                  ` : ""}
+                  <button onclick="teacherRevealAnswer()" class="px-5 py-2.5 rounded-xl ${state.revealed ? "bg-amber-300 text-emerald-950" : "bg-yellow-400 hover:bg-yellow-300 text-emerald-950"} font-black text-sm sm:text-base shadow-lg cursor-pointer">
+                    ${state.revealed ? "✅ 已公布正解" : "🔔 公布正解與解析"}
+                  </button>
+                  ${state.currentIndex < activeQuestions.length - 1 ? `
+                    <button onclick="teacherNextQuestion()" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-sm sm:text-base shadow-lg cursor-pointer">
+                      下一題 ➡️
+                    </button>
+                  ` : `
+                    <button onclick="teacherFinishQuiz()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-sm sm:text-base shadow-lg cursor-pointer">
+                      🏆 結束並頒獎
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側：快速掃碼卡片 + 即時排行榜 -->
+            <div class="lg:col-span-4 flex flex-col gap-4">
+              <div class="bg-[#163A2C] border border-emerald-400/40 rounded-3xl p-4 shadow-xl flex items-center gap-4">
+                <div id="teacher-mini-qr" onclick="toggleQrModal(true)" class="bg-white p-2 rounded-2xl shrink-0 cursor-pointer hover:scale-105 transition" title="點擊放大條碼"></div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-sky-300 mb-0.5">掃碼或輸入 PIN 連線</div>
+                  <div class="text-2xl font-black text-yellow-300 tracking-widest mb-1">${state.roomPin}</div>
+                  <button onclick="toggleQrModal(true)" class="px-3 py-1 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
+                    🔍 放大 / 設定網址
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-[#245945] border-2 border-emerald-400/40 rounded-3xl p-4 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-black text-base sm:text-lg text-yellow-300 flex items-center gap-1.5">
+                    <span>🏆 即時戰況榜</span>
+                  </h3>
+                  <span id="teacher-lb-answered-badge" class="text-xs font-bold text-emerald-200">
+                    本題已答：${answeredCurrentCount} / ${leaderboard.length}
+                  </span>
+                </div>
+                <div id="teacher-leaderboard-body" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                  ${renderTeacherLeaderboardInner(leaderboard, q)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${state.showQrModal ? renderTeacherQrModal() : ""}
+        </div>
+      `;
+    }
+
+    function renderTeacherOptionsArea(q) {
+      if (q.type === "text") {
+        return `
+          <div class="p-4 rounded-2xl bg-[#163A2C] border border-emerald-400/40 text-emerald-100 text-sm sm:text-base">
+            ✍️ 此題為填充／問答題，請小朋友在平板輸入框填寫答案後按「送出答案」。
+          </div>
+        `;
+      }
+      const correctList = Array.isArray(q.answer) ? q.answer : [q.answer];
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${(q.options || []).map((opt, idx) => {
+            const isCorrect = state.revealed && correctList.includes(opt);
+            const orderNum = state.revealed && q.type === "order" ? correctList.indexOf(opt) + 1 : 0;
+            return `
+              <div class="p-3.5 sm:p-4 rounded-2xl border-2 transition ${isCorrect ? "bg-emerald-700/80 border-yellow-400 shadow-lg" : "bg-[#163A2C] border-emerald-500/30"} flex items-center justify-between gap-2">
+                <span class="font-bold text-base sm:text-lg text-white">${escapeHtml(opt)}</span>
+                ${isCorrect ? `<span class="px-2.5 py-0.5 rounded-full bg-yellow-400 text-emerald-950 font-black text-xs shrink-0">${orderNum > 0 ? `第 ${orderNum} 步` : "✔ 正解"}</span>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function getJoinUrl() {
+      const base = (state.customBaseUrl || window.location.href.split("?")[0].split("#")[0]).trim();
+      const sep = base.includes("?") ? "&" : "?";
+      return `${base}${sep}pin=${state.roomPin}`;
+    }
+
+    function renderTeacherQrModal() {
+      const joinUrl = getJoinUrl();
+      return `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-[#1E4D3B] border-2 border-yellow-400 rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xl font-black text-yellow-300">📱 學生平板掃碼加入教室</h3>
+              <button onclick="toggleQrModal(false)" class="w-9 h-9 rounded-full bg-emerald-900 hover:bg-emerald-800 text-white font-black cursor-pointer">✕</button>
+            </div>
+            <div class="flex flex-col items-center bg-white rounded-2xl p-4 mb-4">
+              <div id="teacher-modal-qr"></div>
+              <div class="mt-2 text-emerald-950 font-black text-2xl tracking-widest">PIN：${state.roomPin}</div>
+            </div>
+            <div class="space-y-2 mb-4">
+              <label class="block text-xs font-bold text-emerald-200">自訂公開網址（若使用 GitHub Pages 可貼上網址更新條碼）</label>
+              <div class="flex gap-2">
+                <input id="custom-url-input" type="text" value="${escapeHtml(state.customBaseUrl)}" placeholder="例如：https://帳號.github.io/專案/grade4_social_quiz.html"
+                  class="flex-1 px-3 py-2 rounded-xl bg-[#143528] border border-emerald-400/50 text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-400" />
+                <button onclick="applyCustomQrUrl()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-xs sm:text-sm cursor-pointer">更新條碼</button>
+              </div>
+              <div class="text-[11px] text-emerald-200 break-all">目前掃碼連結：${escapeHtml(joinUrl)}</div>
+            </div>
+            <button onclick="toggleQrModal(false)" class="w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-base cursor-pointer">完成並返回大螢幕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherQrCodes() {
+      if (typeof qrcode !== "function") return;
+      const url = getJoinUrl();
+      const miniEl = document.getElementById("teacher-mini-qr");
+      if (miniEl) {
+        const qr = qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        miniEl.innerHTML = qr.createImgTag(3, 2);
+      }
+      const modalEl = document.getElementById("teacher-modal-qr");
+      if (modalEl) {
+        const qrBig = qrcode(0, "M");
+        qrBig.addData(url);
+        qrBig.make();
+        modalEl.innerHTML = qrBig.createImgTag(6, 4);
+      }
+    }
+
+    function renderStudentView() {
+      const q = activeQuestions[state.currentIndex] || activeQuestions[0];
+      const myRecord = state.students[state.studentId] || { answers: {} };
+      const myAns = myRecord.answers ? myRecord.answers[q.id] : undefined;
+      const totalOnline = Object.keys(state.students || {}).length;
+      const myLabel = formatStudentLabel(state.studentSeat, state.studentName, state.studentId.slice(-4));
+
+      let totalPoints = 0;
+      let correctCount = 0;
+      Object.values(myRecord.answers || {}).forEach((entry) => {
+        if (entry && entry.isCorrect) {
+          correctCount += 1;
+          totalPoints += entry.points || 100;
+        }
+      });
+
+      if (state.finished) {
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-4 max-w-lg mx-auto w-full text-center">
+            <div class="bg-[#245945] border-2 border-yellow-400 rounded-3xl p-6 sm:p-8 shadow-2xl w-full">
+              <div class="text-5xl mb-3">🏆</div>
+              <h2 class="text-2xl sm:text-3xl font-black text-yellow-300 mb-2">測驗完成！</h2>
+              <div class="text-lg font-bold text-white mb-4">${escapeHtml(myLabel)}</div>
+              <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-[#163A2C] rounded-2xl p-4 border border-emerald-400/30">
+                  <div class="text-xs text-emerald-200">答對題數</div>
+                  <div class="text-2xl font-black text-sky-300">${correctCount} 題</div>
+                </div>
+                <div class="bg-[#163A2C] rounded-2xl p-4 border border-emerald-400/30">
+                  <div class="text-xs text-emerald-200">累積總分</div>
+                  <div class="text-2xl font-black text-yellow-300">${totalPoints} 分</div>
+                </div>
+              </div>
+              <button onclick="exitToLanding()" class="w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-base cursor-pointer">🏠 返回首頁</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (!state.quizStarted) {
+        return `
+          <div class="flex-1 flex flex-col p-4 max-w-xl mx-auto w-full">
+            <header class="bg-[#163A2C] border border-emerald-500/40 rounded-2xl px-4 py-3 flex items-center justify-between mb-6">
+              <div class="font-black text-yellow-300 text-sm">教室 PIN：${state.roomPin}</div>
+              <div id="student-header-sync" class="text-xs font-bold text-emerald-200">${escapeHtml(state.syncStatus)}</div>
+            </header>
+            <div class="flex-1 flex flex-col items-center justify-center bg-[#245945] border-2 border-sky-400/50 rounded-3xl p-6 text-center shadow-2xl">
+              <div class="text-5xl mb-3">${getAnimalAvatar(state.studentId)}</div>
+              <div class="text-xl font-black text-white mb-1">${escapeHtml(myLabel)}</div>
+              <div class="text-sm text-emerald-200 mb-5">已成功連線進入教室！請看老師投影大螢幕，等待老師開始出題。</div>
+              <div class="px-4 py-2 rounded-full bg-[#163A2C] border border-emerald-400/40 text-sm font-bold text-yellow-300 mb-5">
+                目前教室在線人數：<span id="student-waiting-online-count">${totalOnline}</span> 人
+              </div>
+              <button onclick="exitToLanding()" class="px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold text-xs cursor-pointer">修改座號姓名 / 離開</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const imgHtml = getQuestionTemplateHtml(q);
+
+      return `
+        <div class="flex-1 flex flex-col p-3 sm:p-5 max-w-3xl mx-auto w-full gap-3">
+          <header class="bg-[#163A2C] border border-emerald-500/40 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">${getAnimalAvatar(state.studentId)}</span>
+              <span class="font-black text-white text-sm sm:text-base">${escapeHtml(myLabel)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-xl bg-yellow-400 text-emerald-950 font-black text-xs sm:text-sm">${totalPoints} 分</span>
+              <span class="px-2.5 py-1 rounded-xl bg-[#245945] text-emerald-100 font-bold text-xs">第 ${state.currentIndex + 1}/${activeQuestions.length} 題</span>
+              <span id="student-header-sync" class="text-[11px] text-emerald-300 hidden sm:inline">${escapeHtml(state.syncStatus)}</span>
+            </div>
+          </header>
+
+          <main class="flex-1 bg-[#245945] border-2 border-emerald-400/40 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-3 py-1 rounded-xl bg-emerald-950/80 text-yellow-300 font-black text-xs">${escapeHtml(q.section)}</span>
+                <button onclick="speakCurrentQuestion(activeQuestions[state.currentIndex])" class="px-2.5 py-1 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
+                  ${isSpeakingQuestion ? "⏹ 停止" : "🔊 聽題目"}
+                </button>
+              </div>
+
+              <div class="text-base sm:text-xl font-bold text-white leading-relaxed whitespace-pre-line mb-4">
+                ${escapeHtml(q.prompt)}
+              </div>
+
+              ${imgHtml ? `<div class="mb-4">${imgHtml}</div>` : ""}
+
+              ${renderStudentAnswerArea(q, myAns)}
+
+              ${state.revealed ? `
+                <div class="mt-4 p-4 rounded-2xl bg-[#143528] border-2 ${myAns && myAns.isCorrect ? "border-emerald-400" : "border-yellow-400"}">
+                  <div class="font-black text-base ${myAns && myAns.isCorrect ? "text-emerald-300" : "text-yellow-300"} mb-1">
+                    ${myAns ? (myAns.isCorrect ? `🎉 太棒了！答對獲得 +${myAns.points} 分` : "💡 差一點點！一起看看解析") : "⏰ 本題已公布答案"}
+                  </div>
+                  <div class="text-sm font-bold text-yellow-300 mb-1">
+                    正確答案：${escapeHtml(Array.isArray(q.answer) ? q.answer.join(" → ") : q.answer)}
+                  </div>
+                  <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">${escapeHtml(q.explanation || "")}</p>
+                </div>
+              ` : ""}
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    function renderStudentAnswerArea(q, myAns) {
+      const locked = isStudentQuestionLocked(q);
+
+      if (q.type === "single" || q.type === "tf") {
+        return `
+          <div class="grid grid-cols-1 gap-3">
+            ${(q.options || []).map((opt) => {
+              const isSelected = myAns && myAns.selected === opt;
+              const isCorrect = state.revealed && q.answer === opt;
+              let btnClass = "bg-[#163A2C] hover:bg-[#1C4938] border-emerald-400/40 text-white";
+              if (state.revealed) {
+                if (isCorrect) btnClass = "bg-emerald-700 border-yellow-400 text-white";
+                else if (isSelected) btnClass = "bg-rose-900/80 border-rose-400 text-rose-100";
+              } else if (isSelected) {
+                btnClass = "bg-sky-500/30 border-sky-400 text-white";
+              }
+              return `
+                <button onclick="submitSingleOption(${q.id}, '${escapeHtml(opt).replace(/'/g, "\\'")}')" ${locked ? "disabled" : ""}
+                  class="w-full text-left p-4 rounded-2xl border-2 font-bold text-base sm:text-lg transition flex items-center justify-between gap-2 ${btnClass} ${locked ? "cursor-default" : "cursor-pointer active:scale-[0.99]"}">
+                  <span>${escapeHtml(opt)}</span>
+                  ${isSelected ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-400 text-slate-950 font-black text-xs shrink-0">你的選擇</span>` : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (q.type === "multi") {
+        const chosen = myAns ? (Array.isArray(myAns.selected) ? myAns.selected : []) : state.draftMulti;
+        return `
+          <div class="space-y-2.5">
+            ${(q.options || []).map((opt) => {
+              const checked = chosen.includes(opt);
+              return `
+                <button onclick="toggleMultiDraft('${escapeHtml(opt).replace(/'/g, "\\'")}')" ${locked ? "disabled" : ""}
+                  class="w-full text-left p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base transition flex items-center gap-3 ${checked ? "bg-sky-500/25 border-sky-400 text-white" : "bg-[#163A2C] border-emerald-400/40 text-emerald-50"} ${locked ? "cursor-default" : "cursor-pointer"}">
+                  <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center font-black text-xs ${checked ? "bg-sky-400 border-sky-300 text-slate-950" : "border-emerald-400/50"}">
+                    ${checked ? "✔" : ""}
+                  </span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join("")}
+            ${!locked ? `
+              <button onclick="submitMultiAnswer(${q.id})" class="w-full mt-3 py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-base shadow-lg cursor-pointer">
+                ✅ 送出複選答案（已選 ${chosen.length} 項）
+              </button>
+            ` : `
+              <div class="text-center text-sm font-bold text-sky-300 py-2">✔ 已送出答案，請等待老師公布解析</div>
+            `}
+          </div>
+        `;
+      }
+
+      if (q.type === "order") {
+        const chosenOrder = myAns ? (Array.isArray(myAns.selected) ? myAns.selected : []) : state.draftOrder;
+        return `
+          <div class="space-y-3">
+            <div class="p-3 rounded-2xl bg-[#143528] border border-sky-400/40">
+              <div class="text-xs font-bold text-sky-300 mb-2">目前排列順序（依序點擊下方項目加入）：</div>
+              ${chosenOrder.length === 0 ? `<div class="text-xs text-emerald-200/70">尚未選擇順序...</div>` : `
+                <div class="flex flex-wrap gap-2">
+                  ${chosenOrder.map((item, i) => `
+                    <span class="px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-black text-xs sm:text-sm">
+                      ${i + 1}. ${escapeHtml(item)}
+                    </span>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              ${(q.options || []).map((opt) => {
+                const pos = chosenOrder.indexOf(opt);
+                return `
+                  <button onclick="toggleOrderDraft('${escapeHtml(opt).replace(/'/g, "\\'")}')" ${locked ? "disabled" : ""}
+                    class="w-full text-left p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base flex items-center justify-between ${pos >= 0 ? "bg-sky-500/25 border-sky-400 text-white" : "bg-[#163A2C] border-emerald-400/40 text-emerald-50"} ${locked ? "cursor-default" : "cursor-pointer"}">
+                    <span>${escapeHtml(opt)}</span>
+                    ${pos >= 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-yellow-400 text-emerald-950 font-black text-xs">第 ${pos + 1} 順位</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            ${!locked ? `
+              <div class="flex gap-2 pt-2">
+                <button onclick="clearOrderDraft()" class="px-4 py-3 rounded-2xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold text-sm cursor-pointer">🔄 重排</button>
+                <button onclick="submitOrderAnswer(${q.id})" class="flex-1 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-base shadow-lg cursor-pointer">✅ 送出順序答案</button>
+              </div>
+            ` : `
+              <div class="text-center text-sm font-bold text-sky-300 py-2">✔ 已送出順序答案</div>
+            `}
+          </div>
+        `;
+      }
+
+      if (q.type === "text") {
+        const currentVal = myAns ? String(myAns.selected || "") : state.draftText;
+        return `
+          <div class="space-y-3">
+            <input id="student-text-answer-input" type="text" value="${escapeHtml(currentVal)}"
+              ${locked ? "disabled" : ""}
+              oninput="state.draftText = this.value"
+              placeholder="${escapeHtml(q.placeholder || "請輸入答案...")}"
+              class="w-full px-4 py-3.5 rounded-2xl bg-[#143528] border-2 border-emerald-400/50 focus:border-yellow-400 focus:outline-none text-white font-bold text-base sm:text-lg disabled:opacity-75" />
+            ${!locked ? `
+              <button onclick="submitTextAnswer(${q.id})" class="w-full py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-black text-base shadow-lg cursor-pointer">
+                ✅ 送出文字答案
+              </button>
+            ` : `
+              <div class="text-center text-sm font-bold text-sky-300 py-1">✔ 已送出答案：${escapeHtml(currentVal)}</div>
+            `}
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    // =========================================================================
+    // 教師端操作邏輯
+    // =========================================================================
+    function startTeacherRoom(keepOriginalOrder = false) {
+      ensureAudioContext();
+      const pin = String(Math.floor(1000 + Math.random() * 9000));
+      const orderIds = keepOriginalOrder
+        ? ((activeQuestions = [...ORIGINAL_QUESTIONS]), activeQuestions.map((item) => item.id))
+        : shuffleQuestionDeck();
+
+      state.role = "teacher";
+      state.roomPin = pin;
+      state.currentIndex = 0;
+      state.questionStartedAt = Date.now();
+      state.revealed = false;
+      state.finished = false;
+      state.quizStarted = true;
+      state.students = {};
+      state.showQrModal = false;
+
+      connectRoomChannel(pin);
+      sendRoomMessage(pin, {
+        type: "teacher_state",
+        questionOrder: orderIds,
+        quizStarted: true,
+        currentIndex: 0,
+        revealed: false,
+        finished: false
+      });
+
+      render();
+      showToast(`🏫 教室已建立！PIN 碼：${pin}`, "success");
+    }
+
+    function broadcastTeacherState() {
+      if (state.role !== "teacher" || !state.roomPin) return;
+      sendRoomMessage(state.roomPin, {
+        type: "teacher_state",
+        questionOrder: activeQuestions.map((item) => item.id),
+        quizStarted: state.quizStarted,
+        currentIndex: state.currentIndex,
+        revealed: state.revealed,
+        finished: state.finished
+      });
+    }
+
+    function teacherStartQuiz() {
+      state.quizStarted = true;
+      state.questionStartedAt = Date.now();
+      broadcastTeacherState();
+      render();
+    }
+
+    function teacherRevealAnswer() {
+      state.revealed = true;
+      playRevealDingSound();
+      broadcastTeacherState();
+      render();
+    }
+
+    function teacherNextQuestion() {
+      stopSpeakingQuestion(false);
+      if (state.currentIndex < activeQuestions.length - 1) {
+        state.currentIndex += 1;
+        state.questionStartedAt = Date.now();
+        state.revealed = false;
+        broadcastTeacherState();
+        render();
+      }
+    }
+
+    function teacherPrevQuestion() {
+      stopSpeakingQuestion(false);
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        state.questionStartedAt = Date.now();
+        state.revealed = false;
+        broadcastTeacherState();
+        render();
+      }
+    }
+
+    function teacherJumpQuestion(idxStr) {
+      stopSpeakingQuestion(false);
+      const idx = parseInt(idxStr, 10);
+      if (!Number.isNaN(idx) && idx >= 0 && idx < activeQuestions.length) {
+        state.currentIndex = idx;
+        state.questionStartedAt = Date.now();
+        state.revealed = false;
+        broadcastTeacherState();
+        render();
+      }
+    }
+
+    function teacherFinishQuiz() {
+      stopSpeakingQuestion(false);
+      state.finished = true;
+      playPodiumFanfareSound();
+      broadcastTeacherState();
+      render();
+    }
+
+    function restartQuizFromTeacher() {
+      const orderIds = shuffleQuestionDeck();
+      state.currentIndex = 0;
+      state.questionStartedAt = Date.now();
+      state.revealed = false;
+      state.finished = false;
+      state.quizStarted = true;
+      Object.values(state.students || {}).forEach((s) => {
+        if (s) s.answers = {};
+      });
+      sendRoomMessage(state.roomPin, {
+        type: "teacher_state",
+        questionOrder: orderIds,
+        quizStarted: true,
+        currentIndex: 0,
+        revealed: false,
+        finished: false
+      });
+      broadcastFullRoster(state.roomPin);
+      render();
+      showToast("🔄 已重新洗牌並開始新一輪測驗！", "success");
+    }
+
+    function toggleQrModal(show) {
+      state.showQrModal = Boolean(show);
+      render();
+    }
+
+    function applyCustomQrUrl() {
+      const input = document.getElementById("custom-url-input");
+      if (input) {
+        state.customBaseUrl = input.value.trim();
+        render();
+        showToast("✅ QR Code 連結已更新", "success");
+      }
+    }
+
+    // =========================================================================
+    // 學生端操作與批改邏輯
+    // =========================================================================
+    function joinStudentRoomFromForm() {
+      ensureAudioContext();
+      const pinEl = document.getElementById("join-pin-input");
+      const seatEl = document.getElementById("join-seat-input");
+      const nameEl = document.getElementById("join-name-input");
+
+      const pin = (pinEl ? pinEl.value : state.roomPin).trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast("⚠️ 請輸入老師螢幕上的 4 位數教室 PIN 碼", "error");
+        return;
+      }
+
+      const gid = getOrCreateGuestId();
+      const shortCode = gid.slice(-4);
+      const seatVal = (seatEl ? seatEl.value : state.studentSeat).trim();
+      const rawName = (nameEl ? nameEl.value : state.studentName).trim();
+      const finalName = rawName || `平板#${shortCode}`;
+
+      saveStudentProfileToStorage(seatVal, finalName);
+
+      const backup = loadStudentBackup(pin, gid);
+      const prevAnswers = backup && backup.answers ? backup.answers : {};
+
+      state.role = "student";
+      state.roomPin = pin;
+      state.studentId = gid;
+      state.studentSeat = seatVal;
+      state.studentName = finalName;
+      state.profileConfirmed = true;
+      state.quizStarted = true;
+      state.draftMulti = [];
+      state.draftOrder = [];
+      state.draftText = "";
+
+      state.students[gid] = {
+        seat: seatVal,
+        name: finalName,
+        online: true,
+        lastSeen: Date.now(),
+        answers: prevAnswers
+      };
+
+      connectRoomChannel(pin);
+      render();
+      showToast(`🎉 歡迎 ${formatStudentLabel(seatVal, finalName, shortCode)} 加入教室！`, "success");
+
+      const announceJoin = () => {
+        if (state.role !== "student") return;
+        sendRoomMessage(pin, {
+          type: "student_join",
+          studentId: gid,
+          seat: seatVal,
+          name: finalName,
+          allAnswers: prevAnswers
+        });
+        sendRoomMessage(pin, {
+          type: "teacher_sync_request",
+          studentId: gid
+        });
+      };
+      announceJoin();
+      setTimeout(announceJoin, 700);
+      setTimeout(announceJoin, 1800);
+    }
+
+    function calculateEarnedPoints() {
+      const elapsedSec = Math.max(0, (Date.now() - (state.questionStartedAt || Date.now())) / 1000);
+      const speedBonus = Math.max(0, Math.round(50 - elapsedSec * 2));
+      return 100 + speedBonus;
+    }
+
+    function recordStudentSubmission(question, selectedValue, isCorrect) {
+      if (!question || !state.studentId) return;
+      const myRecord = state.students[state.studentId] || {
+        seat: state.studentSeat,
+        name: state.studentName,
+        online: true,
+        answers: {}
+      };
+      const entry = {
+        selected: selectedValue,
+        isCorrect: Boolean(isCorrect),
+        points: isCorrect ? calculateEarnedPoints() : 0,
+        submittedAt: Date.now()
+      };
+      myRecord.answers = {
+        ...(myRecord.answers || {}),
+        [question.id]: entry
+      };
+      myRecord.lastSeen = Date.now();
+      state.students[state.studentId] = myRecord;
+
+      persistStudentBackup(state.roomPin, state.studentId, state.studentSeat, state.studentName, myRecord.answers);
+      playSubmitSound();
+
+      sendRoomMessage(state.roomPin, {
+        type: "student_answer",
+        studentId: state.studentId,
+        seat: state.studentSeat,
+        name: state.studentName,
+        questionId: question.id,
+        answerEntry: entry,
+        allAnswers: myRecord.answers
+      });
+
+      render();
+      showToast("✅ 答案已送出！", "success");
+    }
+
+    function submitSingleOption(questionId, optionText) {
+      const q = activeQuestions.find((item) => item.id === questionId);
+      if (!q || isStudentQuestionLocked(q)) return;
+      recordStudentSubmission(q, optionText, optionText === q.answer);
+    }
+
+    function toggleMultiDraft(optionText) {
+      if (isStudentQuestionLocked()) return;
+      const idx = state.draftMulti.indexOf(optionText);
+      if (idx >= 0) {
+        state.draftMulti.splice(idx, 1);
+      } else {
+        state.draftMulti.push(optionText);
+      }
+      render();
+    }
+
+    function submitMultiAnswer(questionId) {
+      const q = activeQuestions.find((item) => item.id === questionId);
+      if (!q || isStudentQuestionLocked(q)) return;
+      if (state.draftMulti.length === 0) {
+        showToast("⚠️ 請至少勾選一個選項再送出", "error");
+        return;
+      }
+      const expected = Array.isArray(q.answer) ? [...q.answer].sort() : [];
+      const actual = [...state.draftMulti].sort();
+      const isCorrect = expected.length === actual.length && expected.every((v, i) => v === actual[i]);
+      recordStudentSubmission(q, [...state.draftMulti], isCorrect);
+    }
+
+    function toggleOrderDraft(optionText) {
+      if (isStudentQuestionLocked()) return;
+      const idx = state.draftOrder.indexOf(optionText);
+      if (idx >= 0) {
+        state.draftOrder.splice(idx, 1);
+      } else {
+        state.draftOrder.push(optionText);
+      }
+      render();
+    }
+
+    function clearOrderDraft() {
+      if (isStudentQuestionLocked()) return;
+      state.draftOrder = [];
+      render();
+    }
+
+    function submitOrderAnswer(questionId) {
+      const q = activeQuestions.find((item) => item.id === questionId);
+      if (!q || isStudentQuestionLocked(q)) return;
+      const expected = Array.isArray(q.answer) ? q.answer : [];
+      if (state.draftOrder.length !== expected.length) {
+        showToast(`⚠️ 請將全部 ${expected.length} 個項目依序排列完成再送出`, "error");
+        return;
+      }
+      const isCorrect = expected.every((v, i) => v === state.draftOrder[i]);
+      recordStudentSubmission(q, [...state.draftOrder], isCorrect);
+    }
+
+    function submitTextAnswer(questionId) {
+      const q = activeQuestions.find((item) => item.id === questionId);
+      if (!q || isStudentQuestionLocked(q)) return;
+      const inputEl = document.getElementById("student-text-answer-input");
+      const raw = (inputEl ? inputEl.value : state.draftText).trim();
+      if (!raw) {
+        showToast("⚠️ 請先輸入答案再送出", "error");
+        return;
+      }
+      const normalized = raw.replace(/\s+/g, "").toLowerCase();
+      const keywords = Array.isArray(q.acceptKeywords) && q.acceptKeywords.length > 0
+        ? q.acceptKeywords
+        : [String(q.answer || "")];
+      const isCorrect = keywords.some((kw) => normalized.includes(String(kw).replace(/\s+/g, "").toLowerCase()));
+      recordStudentSubmission(q, raw, isCorrect);
+    }
+
+    function exitToLanding() {
+      stopSpeakingQuestion(false);
+      state.role = "landing";
+      state.showQrModal = false;
+      render();
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key && ev.key.startsWith("quiz_room_msg_") && ev.newValue) {
+        try {
+          handleIncomingRoomMessage(JSON.parse(ev.newValue));
+        } catch (e) {}
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const gid = getOrCreateGuestId();
+      const saved = loadSavedStudentProfile(gid.slice(-4));
+      state.studentId = gid;
+      state.studentSeat = saved.seat;
+      state.studentName = saved.name;
+
+      const params = new URLSearchParams(window.location.search);
+      const urlPin = (params.get("pin") || "").trim();
+      if (/^\d{4}$/.test(urlPin)) {
+        state.roomPin = urlPin;
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
